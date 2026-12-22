@@ -171,6 +171,7 @@ export function Navbar() {
         "lm_next_known_words_v1",
         "lm_next_placement_v1",
         "lm_next_activity_v1",
+        "lm_next_progress_v1",
         "lm_next_course_done_v1",
         "lm_next_writing_drafts_v1",
       ];

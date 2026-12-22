@@ -8,6 +8,7 @@ import { readStoredSrsCards, writeStoredSrsCards } from "@/components/SaveToSrsB
 import { SpeakButton } from "@/components/SpeakButton";
 import { TonePinyin } from "@/components/TonePinyin";
 import { useLang } from "@/components/LanguageProvider";
+import { recordActivity } from "@/lib/activity";
 import type { SrsCard, SrsRating } from "@/types/linguamaster";
 
 export default function FlashcardsPage() {
@@ -66,6 +67,7 @@ export default function FlashcardsPage() {
     const next = cards.map((c) => (c.id === current.id ? updated : c));
     setCards(next);
     writeStoredSrsCards(next);
+    recordActivity(lang, "flashcards", rating === 0 ? 1 : 2);
     setIdx((i) => (i + 1) % Math.max(1, langCards.length));
     setFlipped(false);
   }

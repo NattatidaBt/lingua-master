@@ -5,7 +5,7 @@ import { MessageSquare, RotateCcw } from "lucide-react";
 import { useLang } from "@/components/LanguageProvider";
 import { SpeakButton } from "@/components/SpeakButton";
 import { getLegacyPack, type RoleplayChoice } from "@/lib/legacy-course";
-import { addDailyXp } from "@/lib/activity";
+import { recordActivity } from "@/lib/activity";
 import { playSfx } from "@/lib/sfx";
 
 interface LogEntry {
@@ -62,7 +62,7 @@ export default function DialoguesPage() {
       const nextNode = scenario.nodes[choice.next];
       nextLog.push({ who: "bot", text: nextNode.bot, th: nextNode.botTh });
       setNodeKey(choice.next);
-      if (nextNode.end) addDailyXp(15);
+      if (nextNode.end) recordActivity(lang, "dialogues", 15);
     }
     setLog(nextLog);
   }

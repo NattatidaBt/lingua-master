@@ -5,7 +5,7 @@ import { CheckCircle2, RotateCcw } from "lucide-react";
 import { useLang } from "@/components/LanguageProvider";
 import { SpeakButton } from "@/components/SpeakButton";
 import { getLegacyPack } from "@/lib/legacy-course";
-import { addDailyXp } from "@/lib/activity";
+import { recordActivity } from "@/lib/activity";
 import { playSfx } from "@/lib/sfx";
 
 const DRAFTS_KEY = "lm_next_writing_drafts_v1";
@@ -46,7 +46,7 @@ export default function GrammarPage() {
     const ok = cleanA === cleanB;
     setChecked(ok);
     playSfx(ok ? "ok" : "bad");
-    if (ok) addDailyXp(10);
+    if (ok) recordActivity(lang, "grammar", 10);
   }
 
   function updateDraft(id: string, value: string) {

@@ -13,6 +13,7 @@ import {
 } from "@/lib/pitch";
 import { SpeakButton } from "@/components/SpeakButton";
 import { TonePinyin } from "@/components/TonePinyin";
+import { recordActivity } from "@/lib/activity";
 
 interface TonePreset {
   id: string;
@@ -142,6 +143,10 @@ export default function ToneLabPage() {
     setLearnerPoints(demo);
     setComparison(compareToneContours(demo, refPoints));
   }
+
+  useEffect(() => {
+    if (comparison) recordActivity("zh", "tone-lab", 5);
+  }, [comparison]);
 
   const W = 720;
   const H = 260;

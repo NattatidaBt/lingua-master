@@ -43,6 +43,55 @@ export function addDailyXp(points: number): ActivityLog {
   return log;
 }
 
+const PROGRESS_KEY = "lm_next_progress_v1";
+
+export type ActivityKey =
+  | "placement"
+  | "flashcards"
+  | "minimal-pairs"
+  | "dialogues"
+  | "reader"
+  | "grammar"
+  | "shadowing"
+  | "dict"
+  | "arcade"
+  | "exam"
+  | "tone-lab"
+  | "radicals";
+
+/** Per-language activity counters, keyed as "<lang>:<activity>". */
+export function readProgress(): Record<string, number> {
+  if (typeof window === "undefined") return {};
+  try {
+    const raw = window.localStorage.getItem(PROGRESS_KEY);
+    if (!raw) return {};
+    const parsed = JSON.parse(raw) as Record<string, number>;
+    return parsed && typeof parsed === "object" ? parsed : {};
+  } catch {
+    return {};
+  }
+}
+
+/**
+ * Records one real learning action: bumps the activity counter used by the
+ * course path, and awards XP (which feeds streak, chart and achievements).
+ */
+export function recordActivity(lang: "en" | "zh", key: ActivityKey, xp = 0, count = 1): void {
+  if (typeof window === "undefined") return;
+  try {
+    if (count > 0) {
+      const progress = readProgress();
+      const k = `${lang}:${key}`;
+      progress[k] = (progress[k] || 0) + count;
+      window.localStorage.setItem(PROGRESS_KEY, JSON.stringify(progress));
+    }
+    if (xp > 0) addDailyXp(xp);
+    window.dispatchEvent(new CustomEvent("lm:progress-changed"));
+  } catch {
+    // ignore storage failures
+  }
+}
+
 export function computeStreak(dailyXp: Record<string, number>, now: Date = new Date()): number {
   let streak = 0;
   const cursor = new Date(now);

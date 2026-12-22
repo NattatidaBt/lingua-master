@@ -14,6 +14,7 @@ services:
         - Dockerfile.backend
         - requirements.txt
         - tools/**
+        - data/seed/**
         - render.yaml
     envVars:
       - key: HOST

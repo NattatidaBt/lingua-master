@@ -10,6 +10,7 @@ import { readStoredSrsCards, SaveToSrsButton } from "@/components/SaveToSrsButto
 import { SpeakButton } from "@/components/SpeakButton";
 import { TonePinyin } from "@/components/TonePinyin";
 import { useLang } from "@/components/LanguageProvider";
+import { recordActivity } from "@/lib/activity";
 import { scheduleCloudSync } from "@/lib/sync";
 import type { Lang, LookupToken, SrsCard } from "@/types/linguamaster";
 
@@ -77,6 +78,7 @@ export default function ReaderPage() {
       const res = await lookupText(targetLang, text);
       setTokens(res.tokens);
       setSrsCards(readStoredSrsCards());
+      recordActivity(targetLang, "reader", 5);
     } catch {
       setError("ไม่สามารถตัดคำจากฐานข้อมูล SQLite ได้ กรุณาตรวจสอบว่า python server.py เปิดอยู่");
     } finally {
@@ -111,6 +113,7 @@ export default function ReaderPage() {
     next.add(key);
     setKnownWords(next);
     persistSet(KNOWN_KEY, next);
+    recordActivity(lang, "reader", 1, 0);
   }
 
   return (

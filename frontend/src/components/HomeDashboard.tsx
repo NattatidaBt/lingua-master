@@ -16,7 +16,8 @@ import {
 import { useLang } from "./LanguageProvider";
 import { SpeakButton } from "./SpeakButton";
 import { TonePinyin } from "./TonePinyin";
-import { addDailyXp, computeStreak, getTodayKey, lastNDays, readActivity } from "@/lib/activity";
+import { addDailyXp, computeStreak, getTodayKey, lastNDays, readActivity, readProgress } from "@/lib/activity";
+import { nextCourseUnit } from "@/lib/legacy-course";
 import { isCardDue, isCardMastered, STARTER_CARDS } from "@/lib/srs";
 import type { MinimalPairStats } from "@/lib/minimal-pairs";
 import type { PlacementResult } from "@/lib/placement";
@@ -59,6 +60,8 @@ export function HomeDashboard({ health, wotdEn, wotdZh }: Props) {
   const [knownCount, setKnownCount] = useState(0);
   const [placement, setPlacement] = useState<Partial<Record<Lang, PlacementResult>>>({});
   const [savedNotice, setSavedNotice] = useState(false);
+  const [progress, setProgress] = useState<Record<string, number>>({});
+  const [manualDone, setManualDone] = useState<string[]>([]);
 
   useEffect(() => {
     setGreeting(getThaiGreeting(new Date().getHours()));
@@ -70,6 +73,8 @@ export function HomeDashboard({ health, wotdEn, wotdZh }: Props) {
     const known = readJson<string[]>(KNOWN_KEY, []);
     setKnownCount(Array.isArray(known) ? known.length : 0);
     setPlacement(readJson<Partial<Record<Lang, PlacementResult>>>(PLACEMENT_KEY, {}));
+    setProgress(readProgress());
+    setManualDone(readJson<string[]>("lm_next_course_done_v1", []));
   }, []);
 
   const todayKey = useMemo(() => getTodayKey(), []);
@@ -164,6 +169,8 @@ export function HomeDashboard({ health, wotdEn, wotdZh }: Props) {
     [totalXp, xpToday, streak, placement, lang, cards.length, knownCount, mpTotals.total]
   );
   const unlockedCount = achievements.filter((a) => a.unlocked).length;
+  const hasActivity = totalXp > 0;
+  const upNext = nextCourseUnit(lang, progress, manualDone);
 
   const roadmap = [
     {
@@ -271,6 +278,23 @@ export function HomeDashboard({ health, wotdEn, wotdZh }: Props) {
           </span>
         </div>
       </div>
+
+      {/* Continue CTA */}
+      <section className="card flex flex-wrap items-center justify-between gap-4 border-accent bg-accent-soft/60 p-4 sm:p-5">
+        <div className="min-w-0 space-y-0.5">
+          <p className="text-[11px] font-extrabold text-accent">
+            {hasActivity ? "ทำต่อจากที่ค้างไว้" : "เริ่มตรงนี้"}
+          </p>
+          <p className="truncate text-base font-extrabold text-ink">
+            {upNext ? `ด่าน ${upNext.step}: ${upNext.title}` : "คุณผ่านครบทุกด่านแล้ว ทบทวนคำศัพท์ต่อได้เลย"}
+          </p>
+          {upNext && <p className="line-clamp-1 text-xs text-muted">{upNext.desc}</p>}
+        </div>
+        <Link href={upNext ? upNext.href : "/flashcards"} className="btn-primary shrink-0 px-5 py-2.5 text-sm">
+          <Play className="h-4 w-4" />
+          <span>{upNext ? "ทำต่อเลย" : "ทบทวนคำศัพท์"}</span>
+        </Link>
+      </section>
 
       {/* Greeting Hero Card */}
       <section className="card border-accent/25 bg-accent-soft/50 p-5 sm:p-6">
@@ -485,6 +509,7 @@ export function HomeDashboard({ health, wotdEn, wotdZh }: Props) {
       </section>
 
       {/* Achievement Badges */}
+      {hasActivity && (
       <section className="card space-y-3">
         <div className="flex items-center justify-between gap-2">
           <h2 className="flex items-center gap-2 text-base font-extrabold text-ink">
@@ -522,6 +547,7 @@ export function HomeDashboard({ health, wotdEn, wotdZh }: Props) {
           ))}
         </div>
       </section>
+      )}
 
       {/* Daily Roadmap */}
       <section className="card space-y-3">
@@ -646,7 +672,8 @@ export function HomeDashboard({ health, wotdEn, wotdZh }: Props) {
       </section>
 
       {/* Bottom Row: 7-Day XP Chart + Priority Review Words */}
-      <section className="grid gap-4 lg:grid-cols-2">
+      <section className={`grid gap-4 ${hasActivity ? "lg:grid-cols-2" : ""}`}>
+        {hasActivity && (
         <article className="card space-y-4">
           <div className="flex items-center justify-between">
             <h2 className="text-base font-extrabold text-ink">กราฟความก้าวหน้า XP 7 วันล่าสุด</h2>
@@ -679,6 +706,7 @@ export function HomeDashboard({ health, wotdEn, wotdZh }: Props) {
             })}
           </div>
         </article>
+        )}
 
         <article className="card space-y-3">
           <div className="flex items-center justify-between">

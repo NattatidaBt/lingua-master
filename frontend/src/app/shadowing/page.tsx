@@ -5,6 +5,7 @@ import { useEffect, useRef, useState } from "react";
 import { Eye, EyeOff, Pause, Play, Repeat, Upload } from "lucide-react";
 import { DEMO_SRT_EN, DEMO_SRT_ZH, parseSubtitles, type SubtitleCue } from "@/lib/srt";
 import { useLang } from "@/components/LanguageProvider";
+import { recordActivity } from "@/lib/activity";
 import type { Lang } from "@/types/linguamaster";
 
 export default function ShadowingPage() {
@@ -71,6 +72,7 @@ export default function ShadowingPage() {
 
     audio.onended = () => {
       if (stopFlag.current) return;
+      recordActivity(lang, "shadowing", 2);
       if (loopAB) {
         setTimeout(() => {
           if (!stopFlag.current) playCue(index, autoContinue);

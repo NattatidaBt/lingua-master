@@ -7,6 +7,7 @@ import { searchDictionary } from "@/lib/api";
 import { SpeakButton } from "@/components/SpeakButton";
 import { TonePinyin } from "@/components/TonePinyin";
 import { useLang } from "@/components/LanguageProvider";
+import { recordActivity } from "@/lib/activity";
 import type { DictionaryEntry } from "@/types/linguamaster";
 
 export default function DictPage() {
@@ -51,6 +52,7 @@ export default function DictPage() {
     e.preventDefault();
     setPage(1);
     setSubmitted(query.trim());
+    if (query.trim()) recordActivity(lang, "dict", 1);
   }
 
   return (

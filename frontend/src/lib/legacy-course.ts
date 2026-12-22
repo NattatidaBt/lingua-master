@@ -1,4 +1,5 @@
 import rawData from "./legacy-course.json";
+import type { ActivityKey } from "./activity";
 import type { Lang } from "@/types/linguamaster";
 
 export interface RoleplayChoice {
@@ -82,6 +83,57 @@ const DATA = rawData as unknown as Record<Lang, LegacyLangPack>;
 
 export function getLegacyPack(lang: Lang): LegacyLangPack {
   return DATA[lang];
+}
+
+/** What the learner must actually do for a course unit to complete automatically. */
+const UNIT_GOALS: Record<string, { activity: ActivityKey; target: number; unit: string }> = {
+  "/placement": { activity: "placement", target: 1, unit: "ครั้ง" },
+  "/flashcards": { activity: "flashcards", target: 10, unit: "การ์ด" },
+  "/tone-lab": { activity: "tone-lab", target: 3, unit: "ครั้ง" },
+  "/radicals": { activity: "radicals", target: 3, unit: "ตัวอักษร" },
+  "/minimal-pairs": { activity: "minimal-pairs", target: 10, unit: "ข้อ" },
+  "/dialogues": { activity: "dialogues", target: 1, unit: "บท" },
+  "/reader": { activity: "reader", target: 1, unit: "บทความ" },
+  "/grammar": { activity: "grammar", target: 2, unit: "ข้อ" },
+  "/shadowing": { activity: "shadowing", target: 5, unit: "ประโยค" },
+  "/dict": { activity: "dict", target: 3, unit: "ครั้งที่ค้น" },
+  "/arcade": { activity: "arcade", target: 1, unit: "ด่าน" },
+  "/exam": { activity: "exam", target: 1, unit: "ชุด" },
+};
+
+export interface UnitProgress {
+  done: number;
+  target: number;
+  unit: string;
+  auto: boolean;
+  complete: boolean;
+}
+
+export function getUnitProgress(
+  lang: Lang,
+  unit: CourseUnit,
+  progress: Record<string, number>,
+  manualIds: string[]
+): UnitProgress {
+  const goal = UNIT_GOALS[unit.href] ?? { activity: "dict" as ActivityKey, target: 1, unit: "ครั้ง" };
+  const raw = progress[`${lang}:${goal.activity}`] || 0;
+  const auto = raw >= goal.target;
+  return {
+    done: Math.min(raw, goal.target),
+    target: goal.target,
+    unit: goal.unit,
+    auto,
+    complete: auto || manualIds.includes(unit.id),
+  };
+}
+
+/** First unit the learner has not completed yet (or null when the path is finished). */
+export function nextCourseUnit(
+  lang: Lang,
+  progress: Record<string, number>,
+  manualIds: string[]
+): CourseUnit | null {
+  return COURSE_UNITS[lang].find((u) => !getUnitProgress(lang, u, progress, manualIds).complete) ?? null;
 }
 
 export const COURSE_UNITS: Record<Lang, CourseUnit[]> = {

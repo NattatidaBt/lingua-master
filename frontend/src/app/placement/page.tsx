@@ -12,6 +12,7 @@ import {
 import { readPlacementLocal, savePlacementLocal } from "@/lib/sync";
 import { SpeakButton } from "@/components/SpeakButton";
 import { useLang } from "@/components/LanguageProvider";
+import { recordActivity } from "@/lib/activity";
 
 const GOALS: { id: StudyGoal; title: string; desc: string }[] = [
   { id: "communication", title: "สื่อสารและฟัง-พูดคล่อง", desc: "เน้น Shadowing, IPA/Sandhi และ Minimal Pairs" },
@@ -58,6 +59,7 @@ export default function PlacementPage() {
       const score = nextAnswers.reduce((s, a, i) => s + (a === questions[i].answer ? 1 : 0), 0);
       const evaluated = evaluatePlacement(lang, goal, score, questions.length);
       savePlacementLocal(evaluated);
+      recordActivity(lang, "placement", 20);
       setResult(evaluated);
       setPrevious(evaluated);
       setStep("result");

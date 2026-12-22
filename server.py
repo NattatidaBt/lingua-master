@@ -247,6 +247,12 @@ def get_everyday_cache() -> dict[str, list[dict]]:
                       AND meaning NOT LIKE '%old variant%'
                       AND meaning NOT LIKE '%used in %'
                       AND meaning NOT LIKE '%archaic%'
+                      AND meaning NOT LIKE '%short name for%'
+                      AND meaning NOT LIKE '%abbr. for%'
+                      AND meaning NOT LIKE '%province%'
+                      AND meaning NOT LIKE '%county%'
+                      AND meaning NOT LIKE '%prefecture%'
+                      AND meaning NOT LIKE '%name of %'
                     """
                 ).fetchall()
                 best_zh: dict[str, tuple[int, dict]] = {}

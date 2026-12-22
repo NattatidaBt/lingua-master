@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { CheckCircle2, Clock, RefreshCw, RotateCcw } from "lucide-react";
 import { useLang } from "@/components/LanguageProvider";
 import { getLegacyPack, type ExamQuestion } from "@/lib/legacy-course";
-import { addDailyXp } from "@/lib/activity";
+import { recordActivity } from "@/lib/activity";
 import { playSfx } from "@/lib/sfx";
 
 interface QuizApiResponse {
@@ -83,7 +83,7 @@ export default function ExamPage() {
     setSubmitted(true);
     const correct = questions.reduce((acc, q, i) => acc + (answers[i] === q.answer ? 1 : 0), 0);
     const earned = Math.max(10, correct * 10);
-    addDailyXp(earned);
+    recordActivity(lang, "exam", earned);
     playSfx(correct >= Math.ceil(questions.length / 2) ? "ok" : "click");
   }
 

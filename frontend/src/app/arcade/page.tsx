@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { RefreshCw, Sparkles, Trophy } from "lucide-react";
 import { useLang } from "@/components/LanguageProvider";
-import { addDailyXp } from "@/lib/activity";
+import { recordActivity } from "@/lib/activity";
 import { playSfx } from "@/lib/sfx";
 
 interface MatchPair {
@@ -82,7 +82,7 @@ export default function ArcadePage() {
       setSelWord(null);
       playSfx("ok");
       if (nextMatched.length === pairs.length) {
-        addDailyXp(20);
+        recordActivity(lang, "arcade", 20);
       }
     } else {
       setMistakes((m) => m + 1);

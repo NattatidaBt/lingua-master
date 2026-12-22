@@ -12,6 +12,7 @@ import { SpeakButton } from "@/components/SpeakButton";
 import { TonePinyin } from "@/components/TonePinyin";
 import { scheduleCloudSync } from "@/lib/sync";
 import { useLang } from "@/components/LanguageProvider";
+import { recordActivity } from "@/lib/activity";
 import type { Lang } from "@/types/linguamaster";
 
 const STATS_KEY = "lm_next_mp_stats_v1";
@@ -58,6 +59,7 @@ export default function MinimalPairsPage() {
     if (!question || checked) return;
     setSelected(side);
     const ok = side === question.answerSide;
+    recordActivity(lang, "minimal-pairs", ok ? 2 : 1);
     setStats((prev) => {
       const cur = prev[lang][question.groupId] ?? { correct: 0, total: 0 };
       const next = {

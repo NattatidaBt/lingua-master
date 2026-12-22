@@ -7,6 +7,7 @@ import { ArrowRight, PenTool, Play } from "lucide-react";
 import { fetchRadicals } from "@/lib/api";
 import { SpeakButton } from "@/components/SpeakButton";
 import { TonePinyin } from "@/components/TonePinyin";
+import { recordActivity } from "@/lib/activity";
 import type { RadicalCharItem, RadicalSummary } from "@/types/linguamaster";
 
 declare global {
@@ -30,6 +31,10 @@ export default function RadicalsPage() {
   const [radMeta, setRadMeta] = useState<{ char: string; nameTh: string; descTh: string } | null>(null);
   const [chars, setChars] = useState<RadicalCharItem[]>([]);
   const [selectedChar, setSelectedChar] = useState("好");
+
+  useEffect(() => {
+    recordActivity("zh", "radicals", 1);
+  }, [selectedChar]);
   const [hwReady, setHwReady] = useState(false);
   const [quizStatus, setQuizStatus] = useState("");
   const targetRef = useRef<HTMLDivElement>(null);
