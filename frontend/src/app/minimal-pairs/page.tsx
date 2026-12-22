@@ -17,7 +17,7 @@ import type { Lang } from "@/types/linguamaster";
 const STATS_KEY = "lm_next_mp_stats_v1";
 
 export default function MinimalPairsPage() {
-  const { lang, setLang } = useLang();
+  const { lang } = useLang();
   const [groupFilter, setGroupFilter] = useState("all");
   const [stats, setStats] = useState<Record<Lang, MinimalPairStats>>({ en: {}, zh: {} });
   const [question, setQuestion] = useState<MinimalPairQuestion | null>(null);
@@ -99,29 +99,6 @@ export default function MinimalPairsPage() {
       </div>
 
       <div className="card space-y-5">
-        <div className="flex flex-wrap gap-2">
-          <button
-            type="button"
-            onClick={() => {
-              setLang("en");
-              setGroupFilter("all");
-            }}
-            className={lang === "en" ? "btn-primary" : "btn-outline"}
-          >
-            อังกฤษ (EN)
-          </button>
-          <button
-            type="button"
-            onClick={() => {
-              setLang("zh");
-              setGroupFilter("all");
-            }}
-            className={lang === "zh" ? "btn-primary" : "btn-outline"}
-          >
-            จีนกลาง (中文)
-          </button>
-        </div>
-
         <div className="flex flex-wrap gap-2">
           <button
             type="button"

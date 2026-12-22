@@ -29,7 +29,7 @@ const LEVEL_STYLES: Record<FamiliarityLevel, string> = {
 };
 
 export default function ReaderPage() {
-  const { lang, setLang } = useLang();
+  const { lang } = useLang();
   const [input, setInput] = useState(SAMPLE_TEXT.zh);
   const [tokens, setTokens] = useState<LookupToken[] | null>(null);
   const [loading, setLoading] = useState(false);
@@ -117,37 +117,16 @@ export default function ReaderPage() {
     <div className="space-y-6">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h1 className="font-serif text-3xl font-bold text-ink">LingQ-Style Reader</h1>
+          <h1 className="font-serif text-3xl font-bold text-ink">
+            LingQ-Style Reader ({lang === "zh" ? "中文" : "English"})
+          </h1>
           <p className="text-sm text-muted">
-            วางบทความภาษาจีนหรืออังกฤษ — ระบบแยกคำ ไฮไลต์ 4 ระดับความคุ้นเคย และคำนวณ % ที่คุณเข้าใจก่อนอ่านจริง
+            {lang === "zh"
+              ? "วางบทความภาษาจีน — ระบบแยกคำ ไฮไลต์ 4 ระดับความคุ้นเคย และคำนวณ % ที่คุณเข้าใจก่อนอ่านจริง"
+              : "วางบทความภาษาอังกฤษ — ระบบแยกคำ ไฮไลต์ 4 ระดับความคุ้นเคย และคำนวณ % ที่คุณเข้าใจก่อนอ่านจริง"}
           </p>
         </div>
-        <div className="flex gap-2">
-          <button
-            type="button"
-            onClick={() => {
-              setLang("zh");
-              setInput(SAMPLE_TEXT.zh);
-              setTokens(null);
-              setSelected(null);
-            }}
-            className={lang === "zh" ? "btn-primary" : "btn-outline"}
-          >
-            จีนกลาง
-          </button>
-          <button
-            type="button"
-            onClick={() => {
-              setLang("en");
-              setInput(SAMPLE_TEXT.en);
-              setTokens(null);
-              setSelected(null);
-            }}
-            className={lang === "en" ? "btn-primary" : "btn-outline"}
-          >
-            อังกฤษ
-          </button>
-        </div>
+        <span className="chip">{lang === "zh" ? "ภาษาจีนกลาง" : "ภาษาอังกฤษ"}</span>
       </div>
 
       {/* Input Card */}

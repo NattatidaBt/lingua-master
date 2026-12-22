@@ -21,7 +21,7 @@ const GOALS: { id: StudyGoal; title: string; desc: string }[] = [
 
 export default function PlacementPage() {
   const [step, setStep] = useState<"setup" | "quiz" | "result">("setup");
-  const { lang, setLang } = useLang();
+  const { lang } = useLang();
   const [goal, setGoal] = useState<StudyGoal>("communication");
   const [qIdx, setQIdx] = useState(0);
   const [answers, setAnswers] = useState<number[]>([]);
@@ -77,34 +77,18 @@ export default function PlacementPage() {
 
       {step === "setup" && (
         <section className="card space-y-5 p-6">
-          <div className="space-y-2">
-            <h2 className="text-xs font-extrabold uppercase tracking-wider text-muted">1. เลือกภาษาที่ต้องการวัดระดับ</h2>
-            <div className="grid grid-cols-2 gap-3">
-              <button
-                type="button"
-                onClick={() => setLang("zh")}
-                className={`rounded-xl border-2 p-4 text-left transition ${
-                  lang === "zh" ? "border-accent bg-accent-soft" : "border-line bg-surface hover:border-accent"
-                }`}
-              >
-                <div className="font-zh text-2xl font-bold text-ink">中文</div>
-                <div className="text-xs font-semibold text-muted">ภาษาจีนกลาง (HSK 1–4)</div>
-              </button>
-              <button
-                type="button"
-                onClick={() => setLang("en")}
-                className={`rounded-xl border-2 p-4 text-left transition ${
-                  lang === "en" ? "border-accent bg-accent-soft" : "border-line bg-surface hover:border-accent"
-                }`}
-              >
-                <div className="font-serif text-2xl font-bold text-ink">English</div>
-                <div className="text-xs font-semibold text-muted">ภาษาอังกฤษ (CEFR A1–B2+)</div>
-              </button>
+          <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-accent/30 bg-accent-soft/50 px-4 py-3">
+            <div>
+              <div className="text-xs font-bold text-accent">ภาษาที่กำลังวัดระดับ</div>
+              <div className="text-base font-extrabold text-ink">
+                {lang === "zh" ? "中文 — ภาษาจีนกลาง (HSK 1–4)" : "English — ภาษาอังกฤษ (CEFR A1–B2+)"}
+              </div>
             </div>
+            <span className="chip">เปลี่ยนภาษาได้ที่แถบเมนูซ้าย</span>
           </div>
 
           <div className="space-y-2">
-            <h2 className="text-xs font-extrabold uppercase tracking-wider text-muted">2. เป้าหมายหลักของคุณ</h2>
+            <h2 className="text-xs font-extrabold uppercase tracking-wider text-muted">เป้าหมายหลักของคุณ</h2>
             <div className="space-y-2">
               {GOALS.map((g) => (
                 <button

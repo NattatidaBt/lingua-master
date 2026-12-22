@@ -10,7 +10,7 @@ import { useLang } from "@/components/LanguageProvider";
 import type { DictionaryEntry } from "@/types/linguamaster";
 
 export default function DictPage() {
-  const { lang, setLang } = useLang();
+  const { lang } = useLang();
   const [query, setQuery] = useState("");
   const [submitted, setSubmitted] = useState("");
   const [page, setPage] = useState(1);
@@ -66,29 +66,6 @@ export default function DictPage() {
       </div>
 
       <div className="card space-y-4">
-        <div className="flex flex-wrap items-center gap-2">
-          <button
-            type="button"
-            onClick={() => {
-              setLang("zh");
-              setPage(1);
-            }}
-            className={lang === "zh" ? "btn-primary" : "btn-outline"}
-          >
-            จีนกลาง (108,133)
-          </button>
-          <button
-            type="button"
-            onClick={() => {
-              setLang("en");
-              setPage(1);
-            }}
-            className={lang === "en" ? "btn-primary" : "btn-outline"}
-          >
-            อังกฤษ (25,000)
-          </button>
-        </div>
-
         <form onSubmit={onSubmit} className="flex flex-wrap gap-2">
           <div className="relative flex-1 min-w-[220px]">
             <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted" />

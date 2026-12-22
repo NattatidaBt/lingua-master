@@ -115,13 +115,14 @@ export default function ShadowingPage() {
           </p>
         </div>
         <div className="flex flex-wrap gap-2">
-          <button type="button" onClick={() => loadText("zh", DEMO_SRT_ZH)} className={lang === "zh" ? "btn-primary" : "btn-outline"}>
-            ตัวอย่างจีน (.srt)
+          <button
+            type="button"
+            onClick={() => loadText(lang, lang === "zh" ? DEMO_SRT_ZH : DEMO_SRT_EN)}
+            className="btn-outline"
+          >
+            โหลดตัวอย่าง ({lang === "zh" ? "จีน .srt" : "อังกฤษ .srt"})
           </button>
-          <button type="button" onClick={() => loadText("en", DEMO_SRT_EN)} className={lang === "en" ? "btn-primary" : "btn-outline"}>
-            ตัวอย่างอังกฤษ (.srt)
-          </button>
-          <label className="btn-outline cursor-pointer">
+          <label className="btn-primary cursor-pointer">
             <Upload className="h-4 w-4" />
             <span>อัปโหลด .srt / .vtt</span>
             <input type="file" accept=".srt,.vtt,.txt" onChange={handleFile} className="sr-only" />
