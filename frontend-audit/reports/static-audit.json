@@ -1,0 +1,485 @@
+{
+  "files": [
+    {
+      "path": "index.html",
+      "bytes": 14241,
+      "lines": 221
+    },
+    {
+      "path": "server.py",
+      "bytes": 42387,
+      "lines": 988
+    },
+    {
+      "path": "css/styles.css",
+      "bytes": 44193,
+      "lines": 2230
+    },
+    {
+      "path": "js/api.js",
+      "bytes": 5202,
+      "lines": 205
+    },
+    {
+      "path": "js/app.js",
+      "bytes": 169771,
+      "lines": 3156
+    },
+    {
+      "path": "js/course-data.js",
+      "bytes": 15195,
+      "lines": 176
+    },
+    {
+      "path": "js/data-en.js",
+      "bytes": 28541,
+      "lines": 297
+    },
+    {
+      "path": "js/data-zh.js",
+      "bytes": 21582,
+      "lines": 269
+    },
+    {
+      "path": "js/mascot-engine.js",
+      "bytes": 11751,
+      "lines": 201
+    },
+    {
+      "path": "js/opendata-zh.js",
+      "bytes": 124719,
+      "lines": 3005
+    },
+    {
+      "path": "js/speech.js",
+      "bytes": 9987,
+      "lines": 319
+    },
+    {
+      "path": "js/storage.js",
+      "bytes": 13212,
+      "lines": 397
+    }
+  ],
+  "totals": {
+    "js_bytes": 399960,
+    "css_bytes": 44193,
+    "html_bytes": 14241,
+    "all_assets_bytes": 940302,
+    "active_assets_bytes": 725767,
+    "db_bytes": 46485504
+  },
+  "css_cascade": {
+    "root_blocks_count": 3,
+    "theme_zh_blocks_count": 2,
+    "dark_blocks_count": 2,
+    "important_count": 2,
+    "important_lines": [
+      [
+        436,
+        "box-shadow: none !important;"
+      ],
+      [
+        1563,
+        ".lm-avatar,.lm-bounce,.lm-speech { animation:none !important; }"
+      ]
+    ],
+    "media_queries_count": 9,
+    "media_queries": [
+      [
+        698,
+        "@media (max-width: 780px) {"
+      ],
+      [
+        1454,
+        "@media (max-width: 960px) {"
+      ],
+      [
+        1459,
+        "@media (max-width: 780px) {"
+      ],
+      [
+        1557,
+        "@media (max-width:600px) {"
+      ],
+      [
+        1562,
+        "@media (prefers-reduced-motion:reduce) {"
+      ],
+      [
+        1672,
+        "@media (max-width: 767px) {"
+      ],
+      [
+        1758,
+        "@media (max-width: 767px) {"
+      ],
+      [
+        1965,
+        "@media (min-width: 768px) and (max-width: 1024px) {"
+      ],
+      [
+        2048,
+        "@media (max-width: 767px) {"
+      ]
+    ],
+    "unique_hex_colors": 78,
+    "z_indices": [
+      "2",
+      "20",
+      "32",
+      "35",
+      "40",
+      "60",
+      "70",
+      "80"
+    ],
+    "css_total_lines": 2230
+  },
+  "contrast_results": [
+    {
+      "pair": "EN Light: text on bg",
+      "fg": "#1c1917",
+      "bg": "#faf8f5",
+      "ratio": 16.5,
+      "aa_normal": true,
+      "aa_large": true
+    },
+    {
+      "pair": "EN Light: text on surface",
+      "fg": "#1c1917",
+      "bg": "#ffffff",
+      "ratio": 17.49,
+      "aa_normal": true,
+      "aa_large": true
+    },
+    {
+      "pair": "EN Light: muted on bg",
+      "fg": "#6b645c",
+      "bg": "#faf8f5",
+      "ratio": 5.5,
+      "aa_normal": true,
+      "aa_large": true
+    },
+    {
+      "pair": "EN Light: muted on surface",
+      "fg": "#6b645c",
+      "bg": "#ffffff",
+      "ratio": 5.83,
+      "aa_normal": true,
+      "aa_large": true
+    },
+    {
+      "pair": "EN Light: muted on surface-2",
+      "fg": "#6b645c",
+      "bg": "#f2eee8",
+      "ratio": 5.04,
+      "aa_normal": true,
+      "aa_large": true
+    },
+    {
+      "pair": "EN Light: white on primary (#15803d)",
+      "fg": "#ffffff",
+      "bg": "#15803d",
+      "ratio": 5.02,
+      "aa_normal": true,
+      "aa_large": true
+    },
+    {
+      "pair": "EN Light: primary on primary-soft",
+      "fg": "#15803d",
+      "bg": "#eaf5ee",
+      "ratio": 4.49,
+      "aa_normal": false,
+      "aa_large": true
+    },
+    {
+      "pair": "ZH Light: white on primary (#b91c1c)",
+      "fg": "#ffffff",
+      "bg": "#b91c1c",
+      "ratio": 6.47,
+      "aa_normal": true,
+      "aa_large": true
+    },
+    {
+      "pair": "ZH Light: primary on primary-soft",
+      "fg": "#b91c1c",
+      "bg": "#fef2f2",
+      "ratio": 5.91,
+      "aa_normal": true,
+      "aa_large": true
+    },
+    {
+      "pair": "EN Dark: text on bg",
+      "fg": "#f5f2ed",
+      "bg": "#121110",
+      "ratio": 16.89,
+      "aa_normal": true,
+      "aa_large": true
+    },
+    {
+      "pair": "EN Dark: muted on surface",
+      "fg": "#a69e96",
+      "bg": "#1b1918",
+      "ratio": 6.63,
+      "aa_normal": true,
+      "aa_large": true
+    },
+    {
+      "pair": "EN Dark: white on primary (#22c55e) [BUG?]",
+      "fg": "#ffffff",
+      "bg": "#22c55e",
+      "ratio": 2.28,
+      "aa_normal": false,
+      "aa_large": false
+    },
+    {
+      "pair": "EN Dark: white on success (#16a34a)",
+      "fg": "#ffffff",
+      "bg": "#16a34a",
+      "ratio": 3.3,
+      "aa_normal": false,
+      "aa_large": true
+    },
+    {
+      "pair": "EN Dark: white on warning (#d97706)",
+      "fg": "#ffffff",
+      "bg": "#d97706",
+      "ratio": 3.19,
+      "aa_normal": false,
+      "aa_large": true
+    },
+    {
+      "pair": "ZH Dark: white on primary (#f87171) [BUG?]",
+      "fg": "#ffffff",
+      "bg": "#f87171",
+      "ratio": 2.77,
+      "aa_normal": false,
+      "aa_large": false
+    },
+    {
+      "pair": "Success chip light (#16a34a on #e7f8ef)",
+      "fg": "#16a34a",
+      "bg": "#e7f8ef",
+      "ratio": 2.99,
+      "aa_normal": false,
+      "aa_large": false
+    },
+    {
+      "pair": "Warning chip light (#d97706 on #fff6dc)",
+      "fg": "#d97706",
+      "bg": "#fff6dc",
+      "ratio": 2.95,
+      "aa_normal": false,
+      "aa_large": false
+    },
+    {
+      "pair": "Danger chip light (#e5484d on #feecec)",
+      "fg": "#e5484d",
+      "bg": "#feecec",
+      "ratio": 3.43,
+      "aa_normal": false,
+      "aa_large": true
+    },
+    {
+      "pair": "White on btn-success (#22b573)",
+      "fg": "#ffffff",
+      "bg": "#22b573",
+      "ratio": 2.65,
+      "aa_normal": false,
+      "aa_large": false
+    },
+    {
+      "pair": "White on btn-warning (#f59e0b)",
+      "fg": "#ffffff",
+      "bg": "#f59e0b",
+      "ratio": 2.15,
+      "aa_normal": false,
+      "aa_large": false
+    },
+    {
+      "pair": "White on btn-danger (#e5484d)",
+      "fg": "#ffffff",
+      "bg": "#e5484d",
+      "ratio": 3.91,
+      "aa_normal": false,
+      "aa_large": true
+    }
+  ],
+  "code_metrics": {
+    "app_js_lines": 3156,
+    "inline_styles_in_app_js": 229,
+    "native_confirm_alert_prompt": [
+      [
+        2099,
+        "if (!confirm(\"ต้องการลบคำศัพท์นี้ออกจากคลังส่วนตัวใช่ไหม?\")) return;"
+      ],
+      [
+        3082,
+        "if (confirm(\"ต้องการรีเซ็ตคะแนน XP คำศัพท์ที่เพิ่มเอง และประวัติการฝึกทั้งหมดใช่ไหม?\")) {"
+      ]
+    ],
+    "innerHTML_assignments": 12,
+    "addEventListener_calls": 121,
+    "removeEventListener_calls": 0,
+    "emoji_audit": {
+      "index.html": 0,
+      "js/app.js": 0,
+      "js/mascot-engine.js": 0
+    },
+    "unused_assets": [
+      {
+        "file": "mascot.png",
+        "bytes": 210371
+      },
+      {
+        "file": "mascot.svg",
+        "bytes": 4164
+      }
+    ],
+    "unescaped_suspect_lines_count": 61,
+    "unescaped_suspect_sample": [
+      [
+        423,
+        "<td><strong>${e.score}/${e.total}</strong></td>"
+      ],
+      [
+        472,
+        "<strong class=\"${Store.state.lang === \"zh\" ? \"zh-text\" : \"\"}\">${esc(w.word)}</strong>"
+      ],
+      [
+        476,
+        "<span class=\"chip chip-warning\">ลืม ${w.lapses} ครั้ง</span>"
+      ],
+      [
+        531,
+        "<div class=\"tone-mark zh-text\">${t.mark}</div>"
+      ],
+      [
+        571,
+        "<strong style=\"font-size:1.02rem;\">Unit ${u.unit}: ${esc(u.title)}</strong>"
+      ],
+      [
+        579,
+        "<button class=\"btn btn-sm ${prevDone ? \"btn-primary\" : \"btn-outline\"}\" data-open-unit=\"${esc(u.id)}\" ${!prevDone ? \"disa"
+      ],
+      [
+        602,
+        "<h2 style=\"margin:0;font-size:1.25rem;\">Unit ${unit.unit}: ${esc(unit.title)}</h2>"
+      ],
+      [
+        701,
+        "<span style=\"font-size:0.88rem;color:var(--text-muted);\">ใบที่ ${idx + 1} / ${list.length}</span>"
+      ],
+      [
+        708,
+        "<div class=\"fc-word ${Store.state.lang === \"zh\" ? \"zh-text\" : \"\"}\">${esc(w.word)}</div>"
+      ],
+      [
+        719,
+        "${w.meaningEn ? `<div style=\"font-size:0.9rem;color:var(--text-muted);margin-top:-2px;\">${esc(w.meaningEn)}</div>` : \"\"}"
+      ],
+      [
+        721,
+        "<div style=\"font-weight:600;\" class=\"${Store.state.lang === \"zh\" ? \"zh-text\" : \"\"}\">${esc(w.example || \"\")}</div>"
+      ],
+      [
+        723,
+        "${w.example ? `<button class=\"btn btn-sm btn-outline\" style=\"margin-top:8px;\" data-speak=\"${esc(w.example)}\" data-rate=\""
+      ],
+      [
+        757,
+        "<span class=\"chip chip-muted\">แสดง ${shown.length} จาก ${list.length} คำ</span>"
+      ],
+      [
+        764,
+        "<th>${Store.state.lang === \"zh\" ? \"พินอิน\" : \"คำอ่าน\"}</th>"
+      ],
+      [
+        774,
+        "<td><strong class=\"${Store.state.lang === \"zh\" ? \"zh-text\" : \"\"}\" style=\"font-size:1.05rem;\">${esc(w.word)}</strong></td"
+      ]
+    ]
+  },
+  "seo": {
+    "meta_description": false,
+    "canonical": false,
+    "og_tags": 0,
+    "twitter_card": false,
+    "favicon": false,
+    "skip_link": false,
+    "theme_color": false,
+    "manifest": false,
+    "robots_txt": false,
+    "sitemap_xml": false
+  },
+  "a11y": {
+    "focus_visible_css_count": 0,
+    "focus_outline_none_count": 1,
+    "focus_outline_none_lines": [
+      [
+        865,
+        "outline: none;"
+      ]
+    ],
+    "modal_focus_trap": true,
+    "modal_escape_close": false,
+    "clickable_non_button_skill_cards": 1,
+    "clickable_span_gloss": 1,
+    "clickable_span_reader_tok": 1,
+    "aria_live_regions": 1,
+    "aria_label_missing_close": false,
+    "lang_attr": true,
+    "html_input_labels_missing": 15,
+    "label_without_for_sample": [
+      [
+        911,
+        "<label style=\"font-size:0.86rem;font-weight:600;\">คำศัพท์ *</label>"
+      ],
+      [
+        916,
+        "<label style=\"font-size:0.86rem;font-weight:600;\">${isZh ? \"พินอิน (Pinyin)\" : \"คำอ่าน / I"
+      ],
+      [
+        920,
+        "<label style=\"font-size:0.86rem;font-weight:600;\">ชนิดคำ</label>"
+      ],
+      [
+        925,
+        "<label style=\"font-size:0.86rem;font-weight:600;\">ความหมายภาษาไทย *</label>"
+      ],
+      [
+        929,
+        "<label style=\"font-size:0.86rem;font-weight:600;\">ประโยคตัวอย่าง</label>"
+      ]
+    ],
+    "hanzi_resize_listener_leak": 3,
+    "window_event_listeners": [
+      [
+        2800,
+        "window.addEventListener(\"mouseup\", endDraw);"
+      ],
+      [
+        3098,
+        "window.addEventListener(\"resize\", () => {"
+      ],
+      [
+        3103,
+        "window.addEventListener(\"keydown\", (e) => {"
+      ]
+    ]
+  },
+  "security": {
+    "has_csp": false,
+    "has_x_content_type_options": false,
+    "has_x_frame_options": false,
+    "has_referrer_policy": false,
+    "has_rate_limit": true,
+    "cookie_httponly": false,
+    "localstorage_auth_token": true,
+    "tts_cache_unbounded": true,
+    "blocks_db_direct": true,
+    "blocks_py_direct": true,
+    "password_pbkdf2": true
+  }
+}

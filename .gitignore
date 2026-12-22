@@ -1,0 +1,22 @@
+# Node / Next.js
+frontend/node_modules/
+frontend/.next/
+frontend/out/
+*.tsbuildinfo
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# Large local SQLite DB & TTS cache (re-create with tools/ scripts)
+data/*.db
+data/*.db-wal
+data/*.db-shm
+data/tts_cache/
+
+# OS / Editor
+.DS_Store
+Thumbs.db
+.env*.local
