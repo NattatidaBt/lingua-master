@@ -6,10 +6,11 @@ import { ArrowLeft, ArrowRight, Search } from "lucide-react";
 import { searchDictionary } from "@/lib/api";
 import { SpeakButton } from "@/components/SpeakButton";
 import { TonePinyin } from "@/components/TonePinyin";
-import type { DictionaryEntry, Lang } from "@/types/linguamaster";
+import { useLang } from "@/components/LanguageProvider";
+import type { DictionaryEntry } from "@/types/linguamaster";
 
 export default function DictPage() {
-  const [lang, setLang] = useState<Lang>("zh");
+  const { lang, setLang } = useLang();
   const [query, setQuery] = useState("");
   const [submitted, setSubmitted] = useState("");
   const [page, setPage] = useState(1);
@@ -18,6 +19,10 @@ export default function DictPage() {
   const [totalPages, setTotalPages] = useState(1);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+
+  useEffect(() => {
+    setPage(1);
+  }, [lang]);
 
   useEffect(() => {
     let active = true;
@@ -32,7 +37,7 @@ export default function DictPage() {
       })
       .catch(() => {
         if (!active) return;
-        setError("เชื่อมต่อฐานข้อมูล SQLite ไม่สำเร็จ กรุณารัน python server.py ที่พอร์ต 8765");
+        setError("เชื่อมต่อฐานข้อมูลพจนานุกรมไม่สำเร็จ กรุณารอสักครู่แล้วลองใหม่อีกครั้ง");
       })
       .finally(() => {
         if (active) setLoading(false);

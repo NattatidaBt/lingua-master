@@ -11,12 +11,13 @@ import {
 import { SpeakButton } from "@/components/SpeakButton";
 import { TonePinyin } from "@/components/TonePinyin";
 import { scheduleCloudSync } from "@/lib/sync";
+import { useLang } from "@/components/LanguageProvider";
 import type { Lang } from "@/types/linguamaster";
 
 const STATS_KEY = "lm_next_mp_stats_v1";
 
 export default function MinimalPairsPage() {
-  const [lang, setLang] = useState<Lang>("en");
+  const { lang, setLang } = useLang();
   const [groupFilter, setGroupFilter] = useState("all");
   const [stats, setStats] = useState<Record<Lang, MinimalPairStats>>({ en: {}, zh: {} });
   const [question, setQuestion] = useState<MinimalPairQuestion | null>(null);
@@ -35,6 +36,10 @@ export default function MinimalPairsPage() {
     window.addEventListener("lm:data-synced", load);
     return () => window.removeEventListener("lm:data-synced", load);
   }, []);
+
+  useEffect(() => {
+    setGroupFilter("all");
+  }, [lang]);
 
   useEffect(() => {
     setQuestion(pickMinimalPairQuestion(lang, groupFilter, stats[lang]));

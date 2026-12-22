@@ -7,9 +7,11 @@ import { isCardDue, isCardMastered, scheduleSrsCard, STARTER_CARDS } from "@/lib
 import { readStoredSrsCards, writeStoredSrsCards } from "@/components/SaveToSrsButton";
 import { SpeakButton } from "@/components/SpeakButton";
 import { TonePinyin } from "@/components/TonePinyin";
+import { useLang } from "@/components/LanguageProvider";
 import type { SrsCard, SrsRating } from "@/types/linguamaster";
 
 export default function FlashcardsPage() {
+  const { lang } = useLang();
   const [cards, setCards] = useState<SrsCard[]>(STARTER_CARDS);
   const [idx, setIdx] = useState(0);
   const [flipped, setFlipped] = useState(false);
@@ -28,23 +30,29 @@ export default function FlashcardsPage() {
     return () => window.removeEventListener("lm:data-synced", load);
   }, []);
 
-  const current = cards[idx % Math.max(1, cards.length)];
-  const dueCount = cards.filter((c) => isCardDue(c)).length;
-  const masteredCount = cards.filter((c) => isCardMastered(c)).length;
+  const langCards = cards.filter((c) => c.lang === lang);
+  const current = langCards[idx % Math.max(1, langCards.length)];
+  const dueCount = langCards.filter((c) => isCardDue(c)).length;
+  const masteredCount = langCards.filter((c) => isCardMastered(c)).length;
+
+  useEffect(() => {
+    setIdx(0);
+    setFlipped(false);
+  }, [lang]);
 
   useEffect(() => {
     function onKey(e: KeyboardEvent) {
-      if ((e.target as HTMLElement)?.tagName === "INPUT") return;
+      if ((e.target as HTMLElement)?.tagName === "INPUT" || langCards.length === 0) return;
       if (e.code === "Space") {
         e.preventDefault();
         setFlipped((v) => !v);
       } else if (["1", "2", "3", "4"].includes(e.key)) {
         rate(Number(e.key) - 1 as SrsRating);
       } else if (e.key === "ArrowRight") {
-        setIdx((i) => (i + 1) % cards.length);
+        setIdx((i) => (i + 1) % langCards.length);
         setFlipped(false);
       } else if (e.key === "ArrowLeft") {
-        setIdx((i) => (i - 1 + cards.length) % cards.length);
+        setIdx((i) => (i - 1 + langCards.length) % langCards.length);
         setFlipped(false);
       }
     }
@@ -58,7 +66,7 @@ export default function FlashcardsPage() {
     const next = cards.map((c) => (c.id === current.id ? updated : c));
     setCards(next);
     writeStoredSrsCards(next);
-    setIdx((i) => (i + 1) % next.length);
+    setIdx((i) => (i + 1) % Math.max(1, langCards.length));
     setFlipped(false);
   }
 
@@ -66,12 +74,14 @@ export default function FlashcardsPage() {
     <div className="mx-auto max-w-2xl space-y-6">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h1 className="font-serif text-3xl font-bold text-ink">Flashcards (SM-2 SRS)</h1>
-          <p className="text-sm text-muted">ทบทวนแบบเว้นระยะ — กด Space เพื่อพลิกการ์ด, ปุ่ม 1–4 เพื่อประเมินความจำ</p>
+          <h1 className="font-serif text-3xl font-bold text-ink">
+            Flashcards ({lang === "zh" ? "中文" : "English"})
+          </h1>
+          <p className="text-sm text-muted">ทบทวนแบบเว้นระยะ SM-2 — กด Space เพื่อพลิกการ์ด, ปุ่ม 1–4 เพื่อประเมินความจำ</p>
         </div>
         <div className="flex gap-2">
           <span className="chip">รอทบทวน {dueCount}</span>
-          <span className="chip">จำแม่น {masteredCount}/{cards.length}</span>
+          <span className="chip">จำแม่น {masteredCount}/{langCards.length}</span>
         </div>
       </div>
 
@@ -156,7 +166,7 @@ export default function FlashcardsPage() {
               type="button"
               className="btn-outline px-3 py-1.5 text-xs"
               onClick={() => {
-                setIdx((i) => (i - 1 + cards.length) % cards.length);
+                setIdx((i) => (i - 1 + langCards.length) % langCards.length);
                 setFlipped(false);
               }}
             >
@@ -165,13 +175,13 @@ export default function FlashcardsPage() {
             </button>
             <button type="button" className="btn-outline px-3 py-1.5 text-xs" onClick={() => setFlipped((v) => !v)}>
               <RotateCw className="h-3.5 w-3.5" />
-              <span>พลิกการ์ด ({(idx % cards.length) + 1}/{cards.length})</span>
+              <span>พลิกการ์ด ({(idx % langCards.length) + 1}/{langCards.length})</span>
             </button>
             <button
               type="button"
               className="btn-outline px-3 py-1.5 text-xs"
               onClick={() => {
-                setIdx((i) => (i + 1) % cards.length);
+                setIdx((i) => (i + 1) % langCards.length);
                 setFlipped(false);
               }}
             >

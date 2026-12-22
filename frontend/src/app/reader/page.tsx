@@ -9,6 +9,7 @@ import { arpabetToIpa } from "@/lib/phonetics";
 import { readStoredSrsCards, SaveToSrsButton } from "@/components/SaveToSrsButton";
 import { SpeakButton } from "@/components/SpeakButton";
 import { TonePinyin } from "@/components/TonePinyin";
+import { useLang } from "@/components/LanguageProvider";
 import { scheduleCloudSync } from "@/lib/sync";
 import type { Lang, LookupToken, SrsCard } from "@/types/linguamaster";
 
@@ -28,7 +29,7 @@ const LEVEL_STYLES: Record<FamiliarityLevel, string> = {
 };
 
 export default function ReaderPage() {
-  const [lang, setLang] = useState<Lang>("zh");
+  const { lang, setLang } = useLang();
   const [input, setInput] = useState(SAMPLE_TEXT.zh);
   const [tokens, setTokens] = useState<LookupToken[] | null>(null);
   const [loading, setLoading] = useState(false);
@@ -37,6 +38,13 @@ export default function ReaderPage() {
   const [srsCards, setSrsCards] = useState<SrsCard[]>([]);
   const [seenWords, setSeenWords] = useState<Set<string>>(new Set());
   const [knownWords, setKnownWords] = useState<Set<string>>(new Set());
+
+  useEffect(() => {
+    setInput(SAMPLE_TEXT[lang]);
+    setTokens(null);
+    setSelected(null);
+    setError("");
+  }, [lang]);
 
   useEffect(() => {
     const load = () => {

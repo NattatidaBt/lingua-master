@@ -11,7 +11,7 @@ import {
 } from "@/lib/placement";
 import { readPlacementLocal, savePlacementLocal } from "@/lib/sync";
 import { SpeakButton } from "@/components/SpeakButton";
-import type { Lang } from "@/types/linguamaster";
+import { useLang } from "@/components/LanguageProvider";
 
 const GOALS: { id: StudyGoal; title: string; desc: string }[] = [
   { id: "communication", title: "สื่อสารและฟัง-พูดคล่อง", desc: "เน้น Shadowing, IPA/Sandhi และ Minimal Pairs" },
@@ -21,7 +21,7 @@ const GOALS: { id: StudyGoal; title: string; desc: string }[] = [
 
 export default function PlacementPage() {
   const [step, setStep] = useState<"setup" | "quiz" | "result">("setup");
-  const [lang, setLang] = useState<Lang>("zh");
+  const { lang, setLang } = useLang();
   const [goal, setGoal] = useState<StudyGoal>("communication");
   const [qIdx, setQIdx] = useState(0);
   const [answers, setAnswers] = useState<number[]>([]);

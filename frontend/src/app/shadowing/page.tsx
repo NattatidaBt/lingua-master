@@ -4,10 +4,11 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { Eye, EyeOff, Pause, Play, Repeat, Upload } from "lucide-react";
 import { DEMO_SRT_EN, DEMO_SRT_ZH, parseSubtitles, type SubtitleCue } from "@/lib/srt";
+import { useLang } from "@/components/LanguageProvider";
 import type { Lang } from "@/types/linguamaster";
 
 export default function ShadowingPage() {
-  const [lang, setLang] = useState<Lang>("zh");
+  const { lang, setLang } = useLang();
   const [rawText, setRawText] = useState(DEMO_SRT_ZH);
   const [cues, setCues] = useState<SubtitleCue[]>(() => parseSubtitles(DEMO_SRT_ZH));
   const [activeIdx, setActiveIdx] = useState(0);
@@ -17,6 +18,15 @@ export default function ShadowingPage() {
   const [playing, setPlaying] = useState(false);
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const stopFlag = useRef(false);
+
+  useEffect(() => {
+    stop();
+    const demo = lang === "zh" ? DEMO_SRT_ZH : DEMO_SRT_EN;
+    setRawText(demo);
+    setCues(parseSubtitles(demo));
+    setActiveIdx(0);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [lang]);
 
   useEffect(() => {
     return () => {

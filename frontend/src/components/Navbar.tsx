@@ -44,6 +44,7 @@ interface NavItem {
   label: string;
   icon: LucideIcon;
   badgeKey?: "due";
+  onlyLang?: "en" | "zh";
 }
 
 interface NavGroup {
@@ -65,7 +66,7 @@ const NAV_GROUPS: NavGroup[] = [
     title: "ฝึกทักษะ",
     items: [
       { href: "/minimal-pairs", label: "การฟัง / แยกเสียง", icon: AudioLines },
-      { href: "/tone-lab", label: "การพูด / Tone Lab", icon: Activity },
+      { href: "/tone-lab", label: "การพูด / Tone Lab", icon: Activity, onlyLang: "zh" },
       { href: "/shadowing", label: "Shadowing (.srt)", icon: Headphones },
       { href: "/dialogues", label: "บทสนทนา", icon: MessageSquare },
       { href: "/reader", label: "การอ่าน", icon: FileText },
@@ -76,7 +77,7 @@ const NAV_GROUPS: NavGroup[] = [
     title: "คลังและทดสอบ",
     items: [
       { href: "/dict", label: "พจนานุกรม", icon: BookA },
-      { href: "/radicals", label: "รากอักษร", icon: Network },
+      { href: "/radicals", label: "รากอักษร", icon: Network, onlyLang: "zh" },
       { href: "/exam", label: "จำลองสอบ", icon: ClipboardCheck },
       { href: "/arcade", label: "อาร์เคด & ด่าน", icon: Gamepad2 },
     ],
@@ -275,7 +276,9 @@ export function Navbar() {
               {group.title}
             </div>
             <ul className="space-y-0.5">
-              {group.items.map((item) => {
+              {group.items
+                .filter((item) => !item.onlyLang || item.onlyLang === lang)
+                .map((item) => {
                 const Icon = item.icon;
                 const active = isActive(item.href);
                 return (
