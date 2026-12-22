@@ -473,6 +473,9 @@ def init_db() -> None:
         dict_cols = {r[1] for r in conn.execute("PRAGMA table_info(dictionary)").fetchall()}
         if "meaning_th" not in dict_cols:
             conn.execute("ALTER TABLE dictionary ADD COLUMN meaning_th TEXT DEFAULT ''")
+        if "level" not in dict_cols:
+            conn.execute("ALTER TABLE dictionary ADD COLUMN level TEXT DEFAULT ''")
+        conn.execute("CREATE INDEX IF NOT EXISTS idx_dict_lang_level ON dictionary(lang, level)")
         conn.commit()
 
 
@@ -1032,6 +1035,7 @@ class LinguaHandler(SimpleHTTPRequestHandler):
             if lang not in ("zh", "en"):
                 lang = "zh"
             q = (qs.get("q", [""])[0] or "").strip()
+            level = (qs.get("level", [""])[0] or "").strip()[:16]
             try:
                 page = max(1, int(qs.get("page", ["1"])[0]))
             except ValueError:
@@ -1043,57 +1047,71 @@ class LinguaHandler(SimpleHTTPRequestHandler):
             offset = (page - 1) * limit
 
             with get_conn() as conn:
-                if q:
-                    q_low = q.lower()
-                    like = f"%{q_low}%"
+                if q or level:
+                    where = ["lang = ?"]
+                    params: list = [lang]
+                    if level:
+                        where.append("level = ?")
+                        params.append(level)
+                    if q:
+                        q_low = q.lower()
+                        like = f"%{q_low}%"
+                        where.append(
+                            "(word LIKE ? OR LOWER(phonetic) LIKE ? OR phonetic_plain LIKE ? OR LOWER(meaning) LIKE ? OR meaning_th LIKE ?)"
+                        )
+                        params.extend([f"%{q}%", like, like, like, f"%{q}%"])
+                    where_sql = " AND ".join(where)
                     total = conn.execute(
-                        """
-                        SELECT COUNT(*) FROM dictionary
-                        WHERE lang = ? AND (
-                            word LIKE ? OR LOWER(phonetic) LIKE ? OR phonetic_plain LIKE ? OR LOWER(meaning) LIKE ? OR meaning_th LIKE ?
-                        )
-                        """,
-                        (lang, f"%{q}%", like, like, like, f"%{q}%"),
+                        f"SELECT COUNT(*) FROM dictionary WHERE {where_sql}",
+                        params,
                     ).fetchone()[0]
-                    rows = conn.execute(
-                        """
-                        SELECT id, lang, word, trad, phonetic, pos, meaning, meaning_th, source
-                        FROM dictionary
-                        WHERE lang = ? AND (
-                            word LIKE ? OR LOWER(phonetic) LIKE ? OR phonetic_plain LIKE ? OR LOWER(meaning) LIKE ? OR meaning_th LIKE ?
-                        )
-                        ORDER BY CASE WHEN word = ? THEN 0 WHEN word LIKE ? THEN 1 WHEN phonetic_plain LIKE ? THEN 2 ELSE 3 END, LENGTH(word), id
-                        LIMIT ? OFFSET ?
-                        """,
-                        (lang, f"%{q}%", like, like, like, f"%{q}%", q, f"{q}%", f"{q_low}%", limit, offset),
-                    ).fetchall()
+                    if q:
+                        q_low = q.lower()
+                        rows = conn.execute(
+                            f"""
+                            SELECT id, lang, word, trad, phonetic, pos, level, meaning, meaning_th, source
+                            FROM dictionary
+                            WHERE {where_sql}
+                            ORDER BY CASE WHEN word = ? THEN 0 WHEN word LIKE ? THEN 1 WHEN phonetic_plain LIKE ? THEN 2 ELSE 3 END, LENGTH(word), id
+                            LIMIT ? OFFSET ?
+                            """,
+                            [*params, q, f"{q}%", f"{q_low}%", limit, offset],
+                        ).fetchall()
+                    else:
+                        rows = conn.execute(
+                            f"""
+                            SELECT id, lang, word, trad, phonetic, pos, level, meaning, meaning_th, source
+                            FROM dictionary
+                            WHERE {where_sql}
+                            ORDER BY CASE WHEN meaning_th != '' THEN 0 ELSE 1 END, LENGTH(word), id
+                            LIMIT ? OFFSET ?
+                            """,
+                            [*params, limit, offset],
+                        ).fetchall()
                 else:
-                    with get_conn() as conn:
-                        total = conn.execute("SELECT COUNT(*) FROM dictionary WHERE lang = ?", (lang,)).fetchone()[0]
+                    total = conn.execute("SELECT COUNT(*) FROM dictionary WHERE lang = ?", (lang,)).fetchone()[0]
                     everyday = get_everyday_cache().get(lang, [])
                     if everyday and offset < len(everyday):
                         rows = everyday[offset:offset + limit]
                         if len(rows) < limit:
                             need = limit - len(rows)
-                            with get_conn() as conn:
-                                extra = conn.execute(
-                                    "SELECT id, lang, word, trad, phonetic, pos, meaning, meaning_th, source FROM dictionary WHERE lang = ? ORDER BY id LIMIT ?",
-                                    (lang, need),
-                                ).fetchall()
-                                rows = rows + [dict(r) for r in extra]
-                    else:
-                        with get_conn() as conn:
-                            db_rows = conn.execute(
-                                """
-                                SELECT id, lang, word, trad, phonetic, pos, meaning, meaning_th, source
-                                FROM dictionary
-                                WHERE lang = ?
-                                ORDER BY id
-                                LIMIT ? OFFSET ?
-                                """,
-                                (lang, limit, offset),
+                            extra = conn.execute(
+                                "SELECT id, lang, word, trad, phonetic, pos, level, meaning, meaning_th, source FROM dictionary WHERE lang = ? ORDER BY id LIMIT ?",
+                                (lang, need),
                             ).fetchall()
-                            rows = [dict(r) for r in db_rows]
+                            rows = rows + [dict(r) for r in extra]
+                    else:
+                        db_rows = conn.execute(
+                            """
+                            SELECT id, lang, word, trad, phonetic, pos, level, meaning, meaning_th, source
+                            FROM dictionary
+                            WHERE lang = ?
+                            ORDER BY id
+                            LIMIT ? OFFSET ?
+                            """,
+                            (lang, limit, offset),
+                        ).fetchall()
+                        rows = [dict(r) for r in db_rows]
 
             total_pages = max(1, (total + limit - 1) // limit)
             self._send_json(

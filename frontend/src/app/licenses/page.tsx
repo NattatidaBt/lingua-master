@@ -45,6 +45,12 @@ const SOURCES = [
     url: "https://github.com/skishore/makemeahanzi",
   },
   {
+    name: "Complete HSK Vocabulary (drkameleon)",
+    license: "MIT License",
+    scope: "ป้ายระดับคำศัพท์จีน HSK 1–6 สำหรับตัวกรองพจนานุกรม",
+    url: "https://github.com/drkameleon/complete-hsk-vocabulary",
+  },
+  {
     name: "Hanzi Writer",
     license: "MIT License",
     scope: "ไลบรารีแอนิเมชันและแบบฝึกเขียนลำดับขีดอักษรจีน",

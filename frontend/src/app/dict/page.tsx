@@ -10,10 +10,16 @@ import { useLang } from "@/components/LanguageProvider";
 import { recordActivity } from "@/lib/activity";
 import type { DictionaryEntry } from "@/types/linguamaster";
 
+const LEVEL_FILTERS = {
+  zh: ["", "HSK 1", "HSK 2", "HSK 3", "HSK 4", "HSK 5", "HSK 6"],
+  en: ["", "A1", "A2", "B1", "B2"],
+} as const;
+
 export default function DictPage() {
   const { lang } = useLang();
   const [query, setQuery] = useState("");
   const [submitted, setSubmitted] = useState("");
+  const [levelFilter, setLevelFilter] = useState("");
   const [page, setPage] = useState(1);
   const [items, setItems] = useState<DictionaryEntry[]>([]);
   const [total, setTotal] = useState(0);
@@ -23,13 +29,14 @@ export default function DictPage() {
 
   useEffect(() => {
     setPage(1);
+    setLevelFilter("");
   }, [lang]);
 
   useEffect(() => {
     let active = true;
     setLoading(true);
     setError("");
-    searchDictionary(lang, submitted, page, 24)
+    searchDictionary(lang, submitted, page, 24, levelFilter)
       .then((res) => {
         if (!active) return;
         setItems(res.items);
@@ -46,7 +53,7 @@ export default function DictPage() {
     return () => {
       active = false;
     };
-  }, [lang, submitted, page]);
+  }, [lang, submitted, page, levelFilter]);
 
   function onSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -68,6 +75,25 @@ export default function DictPage() {
       </div>
 
       <div className="card space-y-4">
+        <div className="flex flex-wrap items-center gap-1.5" role="group" aria-label="กรองตามระดับคำศัพท์">
+          {LEVEL_FILTERS[lang].map((lv) => (
+            <button
+              key={lv || "all"}
+              type="button"
+              onClick={() => {
+                setLevelFilter(lv);
+                setPage(1);
+              }}
+              className={
+                levelFilter === lv
+                  ? "btn-primary px-3 py-1 text-xs"
+                  : "btn-outline px-3 py-1 text-xs"
+              }
+            >
+              {lv || "ทั้งหมด"}
+            </button>
+          ))}
+        </div>
         <form onSubmit={onSubmit} className="flex flex-wrap gap-2">
           <div className="relative flex-1 min-w-[220px]">
             <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted" />
@@ -136,7 +162,10 @@ export default function DictPage() {
                       <span className="ipa font-semibold text-accent">{w.phonetic}</span>
                     )}
                   </div>
-                  {w.is_archaic && <span className="chip-amber">คำโบราณ</span>}
+                  <div className="flex flex-wrap gap-1.5">
+                    {w.level && <span className="chip">{w.level}</span>}
+                    {w.is_archaic && <span className="chip-amber">คำโบราณ</span>}
+                  </div>
                   {w.meaning_th && <p className="text-sm font-semibold text-ink">{w.meaning_th}</p>}
                   <p className="line-clamp-2 text-xs text-muted">{w.meaning}</p>
                 </div>

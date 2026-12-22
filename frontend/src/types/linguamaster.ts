@@ -31,6 +31,7 @@ export interface DictionaryEntry {
   phonetic: string;
   phonetic_raw?: string;
   pos?: string;
+  level?: string;
   meaning: string;
   meaning_full?: string;
   meaning_th?: string;
@@ -129,6 +130,12 @@ export interface SrsCard {
   ease: number;
   lapses: number;
   due: number; // epoch ms
+  /** FSRS memory stability in days (time until retrievability drops to 90%). */
+  stability?: number;
+  /** FSRS item difficulty on a 1.0 (easy) to 10.0 (hard) scale. */
+  difficulty?: number;
+  /** Timestamp (ms) of the most recent review. */
+  lastReview?: number;
 }
 
 export interface RadicalSummary {

@@ -34,6 +34,7 @@ _DISCOVERED_GEMINI: str | None = None
 _DISCOVERED_GROQ: str | None = None
 
 SCENARIOS = {
+    "parent": "Warm native parent teaching a young child to speak through simple, repetitive everyday words",
     "free": "Everyday friendly conversation",
     "cafe": "Ordering coffee or food at a cafe",
     "interview": "Job interview for a software/tech role",
@@ -59,9 +60,19 @@ def _build_system_prompt(lang: str, level: str, scenario: str) -> str:
         if lang == "zh"
         else 'Set "pinyin" to "".'
     )
+    parent_style = (
+        "PARENT-STYLE SCAFFOLDING MODE:\n"
+        "- Speak like a warm, patient native parent teaching a child to talk.\n"
+        "- Use very short, crystal-clear everyday sentences (3-7 words each) and naturally repeat 1-2 key words.\n"
+        "- NEVER lecture grammar rules. Instead, warmly recast what the learner tried to say in simple natural words, praise them briefly, and ask one cozy everyday question (food, weather, feelings, colors, daily actions).\n"
+        "- Make all 3 suggestions ultra-short (2-5 words) so a complete beginner can repeat them easily.\n"
+        if scenario == "parent"
+        else ""
+    )
     return (
         f"You are a warm, encouraging {target} speaking partner and tutor for a Thai learner.\n"
         f"Learner level: {level}. Scenario: {scene_desc}.\n"
+        f"{parent_style}"
         "Respond ONLY with a single valid JSON object (no markdown fences) with these exact keys:\n"
         '  "reply": Short natural response in the target language (1-2 sentences, end with a simple follow-up question to keep the conversation going),\n'
         f'  "pinyin": {pinyin_rule}\n'

@@ -32,4 +32,4 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.11"
-      - run: python -m py_compile server.py api_fastapi.py ai_tutor.py tools/import_opendata.py tools/import_to_sqlite.py tools/import_en_th_and_hanzi.py tools/apply_seed.py tools/export_seed.py
+      - run: python -m py_compile server.py api_fastapi.py ai_tutor.py tools/import_opendata.py tools/import_to_sqlite.py tools/import_en_th_and_hanzi.py tools/apply_seed.py tools/export_seed.py tools/export_levels.py

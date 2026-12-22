@@ -13,6 +13,7 @@ import { TonePinyin } from "@/components/TonePinyin";
 import { scheduleCloudSync } from "@/lib/sync";
 import { useLang } from "@/components/LanguageProvider";
 import { recordActivity } from "@/lib/activity";
+import { recordEloResult } from "@/lib/elo";
 import { addMistake } from "@/lib/mistakes";
 import type { Lang } from "@/types/linguamaster";
 
@@ -61,6 +62,7 @@ export default function MinimalPairsPage() {
     setSelected(side);
     const ok = side === question.answerSide;
     recordActivity(lang, "minimal-pairs", ok ? 2 : 1);
+    recordEloResult(lang, question.groupId, ok);
     if (!ok) {
       const p = question.pair;
       const rightWord = question.answerSide === 0 ? p.a : p.b;

@@ -39,9 +39,11 @@ export async function searchDictionary(
   lang: Lang,
   q = "",
   page = 1,
-  limit = 24
+  limit = 24,
+  level = ""
 ): Promise<DictionarySearchResponse> {
   const params = new URLSearchParams({ lang, q, page: String(page), limit: String(limit) });
+  if (level) params.set("level", level);
   const res = await fetch(apiUrl(`/api/dictionary?${params.toString()}`), { cache: "no-store" });
   if (!res.ok) throw new Error(`Dictionary error: HTTP ${res.status}`);
   return (await res.json()) as DictionarySearchResponse;

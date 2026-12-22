@@ -37,6 +37,7 @@ interface ChatTurn {
 }
 
 const SCENARIOS = [
+  { id: "parent", label: "สอนพูดเหมือนแม่สอนลูก" },
   { id: "free", label: "คุยทั่วไป" },
   { id: "cafe", label: "สั่งกาแฟ / อาหาร" },
   { id: "interview", label: "สัมภาษณ์งาน" },
@@ -54,6 +55,15 @@ const OPENERS: Record<
   Record<string, { text: string; pinyin?: string; th: string; suggestions: SuggestionItem[] }>
 > = {
   en: {
+    parent: {
+      text: "Hi! Are you hungry? Let's eat! What do you want to eat?",
+      th: "สวัสดี! หิวไหม? ไปกินข้าวกันเถอะ! อยากกินอะไรดี?",
+      suggestions: [
+        { text: "I want rice.", th: "ฉันอยากกินข้าว" },
+        { text: "I am hungry!", th: "ฉันหิวแล้ว!" },
+        { text: "Water, please.", th: "ขอน้ำหน่อย" },
+      ],
+    },
     free: {
       text: "Hi! Great to see you today. How has your day been so far?",
       th: "สวัสดี! ดีใจที่ได้คุยกัน วันนี้ของคุณเป็นยังไงบ้าง?",
@@ -101,6 +111,16 @@ const OPENERS: Record<
     },
   },
   zh: {
+    parent: {
+      text: "你好呀！你饿了吗？我们吃饭吧！你想吃什么？",
+      pinyin: "Nǐ hǎo ya! Nǐ è le ma? Wǒmen chīfàn ba! Nǐ xiǎng chī shénme?",
+      th: "สวัสดีจ้า! หิวหรือยัง? ไปกินข้าวกันเถอะ! อยากกินอะไรดี?",
+      suggestions: [
+        { text: "我饿了！", pinyin: "Wǒ è le!", th: "ฉันหิวแล้ว!" },
+        { text: "我想吃米饭。", pinyin: "Wǒ xiǎng chī mǐfàn.", th: "ฉันอยากกินข้าวสวย" },
+        { text: "我想喝水。", pinyin: "Wǒ xiǎng hē shuǐ.", th: "ฉันอยากดื่มน้ำ" },
+      ],
+    },
     free: {
       text: "你好！很高兴见到你，你今天过得怎么样？",
       pinyin: "Nǐ hǎo! Hěn gāoxìng jiàndào nǐ, nǐ jīntiān guò de zěnmeyàng?",
@@ -167,7 +187,7 @@ type SpeechRecLike = {
 
 export default function AiTutorPage() {
   const { lang } = useLang();
-  const [scenario, setScenario] = useState("free");
+  const [scenario, setScenario] = useState("parent");
   const [level, setLevel] = useState("HSK 2");
   const [status, setStatus] = useState<TutorStatus | null>(null);
   const [turns, setTurns] = useState<ChatTurn[]>([]);
@@ -232,7 +252,7 @@ export default function AiTutorPage() {
     const params = new URLSearchParams({
       text: text.slice(0, 260),
       lang: lang === "zh" ? "zh-CN" : "en-US",
-      rate: "0.95",
+      rate: scenario === "parent" ? "0.82" : "0.95",
     });
     const audio = new Audio(`/api/tts?${params.toString()}`);
     audioRef.current = audio;

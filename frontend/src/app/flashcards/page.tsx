@@ -3,7 +3,9 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { ArrowLeft, ArrowRight, Plus, RotateCw } from "lucide-react";
-import { EXTRA_VOCAB_PACKS, isCardDue, isCardMastered, scheduleSrsCard, STARTER_CARDS } from "@/lib/srs";
+import { EXTRA_VOCAB_PACKS, isCardDue, isCardMastered, STARTER_CARDS } from "@/lib/srs";
+import { formatRetentionLabel, getCardRetrievability, scheduleFsrsCard } from "@/lib/fsrs";
+import { DEFAULT_ELO, eloToBand, readEloState, recordEloResult } from "@/lib/elo";
 import { readStoredSrsCards, writeStoredSrsCards } from "@/components/SaveToSrsButton";
 import { SpeakButton } from "@/components/SpeakButton";
 import { TonePinyin } from "@/components/TonePinyin";
@@ -18,6 +20,11 @@ export default function FlashcardsPage() {
   const [flipped, setFlipped] = useState(false);
   const [dueOnly, setDueOnly] = useState(false);
   const [packNotice, setPackNotice] = useState("");
+  const [learnerElo, setLearnerElo] = useState(DEFAULT_ELO);
+
+  useEffect(() => {
+    setLearnerElo(readEloState().learner[lang]);
+  }, [lang]);
 
   useEffect(() => {
     const load = () => {
@@ -82,14 +89,18 @@ export default function FlashcardsPage() {
 
   function rate(rating: SrsRating) {
     if (!current) return;
-    const updated = scheduleSrsCard(current, rating);
+    const updated = scheduleFsrsCard(current, rating);
     const next = cards.map((c) => (c.id === current.id ? updated : c));
     setCards(next);
     writeStoredSrsCards(next);
+    const elo = recordEloResult(lang, current.word, rating >= 2);
+    setLearnerElo(elo.learner[lang]);
     recordActivity(lang, "flashcards", rating === 0 ? 1 : 2);
     setIdx((i) => (i + 1) % Math.max(1, langCards.length));
     setFlipped(false);
   }
+
+  const retention = current ? formatRetentionLabel(getCardRetrievability(current)) : null;
 
   return (
     <div className="mx-auto max-w-2xl space-y-6">
@@ -101,6 +112,9 @@ export default function FlashcardsPage() {
           <p className="text-sm text-muted">ทบทวนแบบเว้นระยะ SM-2 — กด Space เพื่อพลิกการ์ด, ปุ่ม 1–4 เพื่อประเมินความจำ</p>
         </div>
         <div className="flex flex-wrap gap-2">
+          <span className="chip-amber">
+            Elo {learnerElo} · {eloToBand(lang, learnerElo)}
+          </span>
           <span className="chip">รอทบทวน {dueCount}</span>
           <span className="chip">จำแม่น {masteredCount}/{allLangCards.length}</span>
         </div>
@@ -152,7 +166,14 @@ export default function FlashcardsPage() {
             >
               {/* Front */}
               <div className="backface-hidden card absolute inset-0 flex flex-col items-center justify-center gap-3 p-8 text-center">
-                <span className="chip">{current.level ?? current.category ?? current.lang.toUpperCase()}</span>
+                <div className="flex flex-wrap items-center justify-center gap-1.5">
+                  <span className="chip">{current.level ?? current.category ?? current.lang.toUpperCase()}</span>
+                  {retention && (
+                    <span className={retention.urgent ? "chip-amber" : "chip"}>
+                      {retention.pct > 0 ? `FSRS ความจำ ${retention.pct}% · ${retention.label}` : retention.label}
+                    </span>
+                  )}
+                </div>
                 <div className={`text-5xl font-bold text-ink ${current.lang === "zh" ? "font-zh" : "font-serif"}`}>
                   {current.word}
                 </div>

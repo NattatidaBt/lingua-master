@@ -181,6 +181,7 @@ export function Navbar() {
         "lm_next_course_done_v1",
         "lm_next_writing_drafts_v1",
         "lm_next_mistakes_v1",
+        "lm_next_elo_v1",
       ];
       for (const k of keysToClear) window.localStorage.removeItem(k);
     } catch {
