@@ -1,0 +1,500 @@
+{
+  "en": {
+    "roleplay": [
+      {
+        "id": "en-rp-1",
+        "title": "สั่งกาแฟในคาเฟ่ (Cafe Order)",
+        "level": "A2",
+        "start": "step1",
+        "nodes": {
+          "step1": {
+            "bot": "Good morning! Welcome to Bean & Brew. What can I get for you today?",
+            "botTh": "สวัสดีตอนเช้าครับ ยินดีต้อนรับสู่ร้าน Bean & Brew วันนี้รับอะไรดีครับ?",
+            "choices": [
+              {
+                "text": "Hi, I'd like an iced latte with less sugar, please.",
+                "th": "สวัสดีครับ ขอลาเต้เย็นหวานน้อยครับ",
+                "next": "step2a",
+                "tip": "ใช้ I'd like ... please สุภาพและเป็นธรรมชาติมาก"
+              },
+              {
+                "text": "Give me coffee.",
+                "th": "เอากาแฟมา",
+                "next": "step2b",
+                "tip": "ประโยคนี้ฟังค่อนข้างห้วน ลองเปลี่ยนเป็น I'd like / Can I have จะสุภาพกว่า"
+              }
+            ]
+          },
+          "step2a": {
+            "bot": "Sure! What size would you like — medium or large? And would you like it for here or to go?",
+            "botTh": "ได้เลยครับ รับขนาดไหนดีครับ กลางหรือใหญ่? แล้วทานที่นี่หรือกลับบ้านครับ?",
+            "choices": [
+              {
+                "text": "Medium, please, and to go.",
+                "th": "ขนาดกลาง และกลับบ้านครับ",
+                "next": "endGood",
+                "tip": "ตอบกระชับ ชัดเจน และเป็นธรรมชาติ!"
+              },
+              {
+                "text": "Large for here, thank you.",
+                "th": "ขนาดใหญ่ ทานที่นี่ครับ ขอบคุณ",
+                "next": "endGood",
+                "tip": "ยอดเยี่ยมครับ ใช้ for here ถูกต้อง"
+              }
+            ]
+          },
+          "step2b": {
+            "bot": "Of course! Hot or iced? And would you prefer a latte, americano, or cappuccino?",
+            "botTh": "ได้ครับ ร้อนหรือเย็นดีครับ? แล้วสนใจลาเต้ อเมริกาโน่ หรือคาปูชิโน่ดีครับ?",
+            "choices": [
+              {
+                "text": "Could I have a hot americano, please? Sorry about earlier!",
+                "th": "ขอเป็นอเมริกาโน่ร้อนได้ไหมครับ ขอโทษที่เมื่อกี้พูดห้วนไป",
+                "next": "endGood",
+                "tip": "แก้ประโยคได้สุภาพมากครับ"
+              }
+            ]
+          },
+          "endGood": {
+            "bot": "Perfect! That'll be $4.50. We'll call your name when it's ready. Have a great day!",
+            "botTh": "เรียบร้อยครับ ทั้งหมด 4.50 ดอลลาร์ เสร็จแล้วจะเรียกชื่อนะครับ ขอให้เป็นวันที่ดีครับ!",
+            "done": true
+          }
+        }
+      },
+      {
+        "id": "en-rp-2",
+        "title": "สัมภาษณ์งานเบื้องต้น (Job Interview)",
+        "level": "B1–B2",
+        "start": "step1",
+        "nodes": {
+          "step1": {
+            "bot": "Thank you for coming in today. Could you tell me a little about yourself?",
+            "botTh": "ขอบคุณที่เข้ามาในวันนี้นะครับ ช่วยแนะนำตัวเองสั้น ๆ หน่อยได้ไหมครับ?",
+            "choices": [
+              {
+                "text": "I have three years of experience in digital marketing, focusing on social campaigns and data analysis.",
+                "th": "ฉันมีประสบการณ์ด้านการตลาดดิจิทัล 3 ปี เน้นแคมเปญโซเชียลและวิเคราะห์ข้อมูล",
+                "next": "step2",
+                "tip": "ดีมากครับ! กระชับ ตรงประเด็น และมีตัวเลขประสบการณ์ชัดเจน"
+              },
+              {
+                "text": "I like sleeping and watching movies on weekends.",
+                "th": "ฉันชอบนอนและดูหนังวันหยุด",
+                "next": "step2Alt",
+                "tip": "ในการสัมภาษณ์ควรเน้นประสบการณ์ ทักษะ และเป้าหมายที่เกี่ยวข้องกับงาน"
+              }
+            ]
+          },
+          "step2": {
+            "bot": "That sounds impressive. What would you say is your biggest strength?",
+            "botTh": "ฟังดูน่าประทับใจมาก จุดแข็งที่สุดของคุณคืออะไรครับ?",
+            "choices": [
+              {
+                "text": "I'm a fast learner and communicate well across teams, especially under tight deadlines.",
+                "th": "ฉันเรียนรู้เร็วและสื่อสารข้ามทีมได้ดี โดยเฉพาะเวลาที่มีเดดไลน์กระชั้นชิด",
+                "next": "endGreat",
+                "tip": "คำตอบแข็งแรงมากเพราะยกตัวอย่างสถานการณ์จริง"
+              }
+            ]
+          },
+          "step2Alt": {
+            "bot": "I see. Let's focus on work — what skills can you bring to this role?",
+            "botTh": "เข้าใจครับ มาดูเรื่องงานกัน คุณมีทักษะอะไรที่จะนำมาใช้กับตำแหน่งนี้ได้บ้าง?",
+            "choices": [
+              {
+                "text": "I'm organized, reliable, and eager to learn new tools quickly.",
+                "th": "ฉันเป็นคนมีระเบียบ เชื่อถือได้ และพร้อมเรียนรู้เครื่องมือใหม่ ๆ อย่างรวดเร็ว",
+                "next": "endGreat",
+                "tip": "กลับมาโฟกัสที่จุดแข็งด้านการทำงานได้ดีมากครับ"
+              }
+            ]
+          },
+          "endGreat": {
+            "bot": "Wonderful answer. Thank you for your time — we'll be in touch with you by the end of the week!",
+            "botTh": "คำตอบยอดเยี่ยมมากครับ ขอบคุณสำหรับเวลา ทางเราจะติดต่อกลับภายในสัปดาห์นี้นะครับ!",
+            "done": true
+          }
+        }
+      }
+    ],
+    "grammar": [
+      {
+        "id": "en-g-1",
+        "title": "Present Perfect vs Past Simple",
+        "level": "B1",
+        "formula": "Have/Has + V3  vs  Subject + V2",
+        "explanation": "ใช้ Past Simple เมื่อระบุเวลาที่จบไปแล้วในอดีตชัดเจน (yesterday, last week, in 2020) และใช้ Present Perfect เมื่อเน้นประสบการณ์ หรือผลลัพธ์ที่ยังมีผลถึงปัจจุบัน (already, yet, ever, since, for)",
+        "examples": [
+          {
+            "target": "I visited Tokyo last year.",
+            "th": "ฉันไปโตเกียวเมื่อปีที่แล้ว (ระบุเวลาชัดเจน)"
+          },
+          {
+            "target": "I have visited Tokyo three times.",
+            "th": "ฉันเคยไปโตเกียวมาแล้ว 3 ครั้ง (ประสบการณ์ ไม่ระบุเวลา)"
+          }
+        ],
+        "tip": "ข้อสอบ TOEIC มักหลอกด้วยคำบอกเวลา เช่น since + จุดเวลา และ for + ระยะเวลา ต้องใช้กับ Present Perfect"
+      },
+      {
+        "id": "en-g-2",
+        "title": "Although / Despite (คำเชื่อมความขัดแย้ง)",
+        "level": "B2",
+        "formula": "Although + S + V  vs  Despite + Noun / V-ing",
+        "explanation": "ทั้งสองคำแปลว่า 'แม้ว่า' แต่โครงสร้างต่างกัน: Although ตามด้วยประโยค (ประธาน + กริยา) ส่วน Despite หรือ In spite of ต้องตามด้วยคำนามหรือ V-ing เท่านั้น",
+        "examples": [
+          {
+            "target": "Although it rained heavily, we went hiking.",
+            "th": "แม้ว่าฝนจะตกหนัก เราก็ไปเดินป่า"
+          },
+          {
+            "target": "Despite the heavy rain, we went hiking.",
+            "th": "แม้จะมีฝนตกหนัก เราก็ไปเดินป่า"
+          }
+        ],
+        "tip": "ห้ามใช้ 'despite of' เด็ดขาด! ต้องเลือกใช้ despite หรือ in spite of อย่างใดอย่างหนึ่ง"
+      }
+    ],
+    "sentenceBuilder": [
+      {
+        "id": "en-sb-1",
+        "promptTh": "ฉันตั้งตารอที่จะได้ร่วมงานกับคุณ",
+        "tiles": [
+          "I",
+          "am",
+          "looking",
+          "forward",
+          "to",
+          "working",
+          "with",
+          "you."
+        ],
+        "answer": "I am looking forward to working with you.",
+        "explain": "โครงสร้างสำคัญ: look forward to + V-ing / Noun (ห้ามใช้ work เฉย ๆ)"
+      },
+      {
+        "id": "en-sb-2",
+        "promptTh": "การประชุมถูกเลื่อนออกไปเพราะพายุ",
+        "tiles": [
+          "The",
+          "meeting",
+          "was",
+          "postponed",
+          "because",
+          "of",
+          "the",
+          "storm."
+        ],
+        "answer": "The meeting was postponed because of the storm.",
+        "explain": "ใช้ Passive Voice (was postponed) และ because of + คำนาม (the storm)"
+      }
+    ],
+    "writingPrompts": [
+      {
+        "id": "en-wr-1",
+        "title": "อีเมลขอเลื่อนนัดประชุม (TOEIC Writing)",
+        "prompt": "เขียนอีเมลสั้น ๆ (40–80 คำ) ถึงคุณ David เพื่อขอเลื่อนการประชุมวันพรุ่งนี้เวลา 10:00 น. ไปเป็นวันพฤหัสบดีเวลา 14:00 น. พร้อมกล่าวขอโทษอย่างสุภาพ",
+        "checklist": [
+          "I am writing to...",
+          "apologize for",
+          "postpone / reschedule",
+          "Would ... be convenient?"
+        ],
+        "sample": "Dear David,\n\nI am writing to sincerely apologize for the short notice, but I need to reschedule our meeting tomorrow at 10:00 AM due to an urgent client issue. Would Thursday at 2:00 PM be convenient for you? Thank you for your understanding, and I look forward to hearing from you.\n\nBest regards,\nAlex"
+      },
+      {
+        "id": "en-wr-2",
+        "title": "ความเห็นสั้น ๆ เรื่องการเรียนภาษา (IELTS Task 2 Mini)",
+        "prompt": "เขียนย่อหน้าสั้น ๆ (60–100 คำ) อธิบายว่าการฝึกพูดทุกวันสำคัญต่อการเรียนภาษาต่างประเทศอย่างไร พร้อมยกตัวอย่าง 1 อย่าง",
+        "checklist": [
+          "In my opinion / From my perspective",
+          "For example",
+          "As a result / Consequently"
+        ],
+        "sample": "From my perspective, practicing speaking every day is essential for mastering a foreign language. When learners speak regularly, they build muscle memory and gain confidence quickly. For example, spending just ten minutes reading aloud or shadowing a podcast helps improve pronunciation naturally. Consequently, daily speaking turns passive vocabulary into real communication skills."
+      }
+    ],
+    "exam": [
+      {
+        "id": "en-ex-1",
+        "section": "Grammar (TOEIC)",
+        "q": "Ms. Tanaka _____ the new marketing strategy before the board meeting starts.",
+        "options": [
+          "review",
+          "reviews",
+          "will review",
+          "reviewing"
+        ],
+        "answer": 2,
+        "explain": "ประโยคหลังใช้ Present Simple (before the board meeting starts) ประโยคหลักจึงใช้ Future Simple (will review)"
+      },
+      {
+        "id": "en-ex-2",
+        "section": "Grammar (TOEIC)",
+        "q": "_____ the high cost, the company decided to upgrade its software system.",
+        "options": [
+          "Although",
+          "Because",
+          "Despite",
+          "However"
+        ],
+        "answer": 2,
+        "explain": "ตามด้วยกลุ่มคำนาม (the high cost) และมีความหมายขัดแย้ง จึงต้องใช้ Despite"
+      },
+      {
+        "id": "en-ex-3",
+        "section": "Vocabulary",
+        "q": "All employees must submit their travel receipts to be _____ by Friday.",
+        "options": [
+          "postponed",
+          "reimbursed",
+          "negotiated",
+          "avoided"
+        ],
+        "answer": 1,
+        "explain": "submit travel receipts (ส่งใบเสร็จค่าเดินทาง) คู่กับ reimbursed (ได้รับการเบิกจ่ายคืน)"
+      },
+      {
+        "id": "en-ex-4",
+        "section": "Grammar (Preposition)",
+        "q": "Thank you for your application. We look forward to _____ you at the interview.",
+        "options": [
+          "meet",
+          "met",
+          "meeting",
+          "meets"
+        ],
+        "answer": 2,
+        "explain": "หลังสำนวน look forward to ต้องตามด้วย Gerund (V-ing) เสมอ"
+      },
+      {
+        "id": "en-ex-5",
+        "section": "Reading (Main Idea)",
+        "q": "Read: 'Online courses offer flexibility, yet self-discipline remains the key factor behind completion.' ข้อใดกล่าวถูกต้อง?",
+        "options": [
+          "คอร์สออนไลน์ไม่ยืดหยุ่น",
+          "วินัยในตนเองเป็นปัจจัยสำคัญในการเรียนจบคอร์ส",
+          "ทุกคนเรียนออนไลน์จบเสมอ",
+          "คอร์สออนไลน์ดีกว่าห้องเรียนทุกด้าน"
+        ],
+        "answer": 1,
+        "explain": "yet self-discipline remains the key factor behind completion หมายถึงวินัยในตนเองยังเป็นปัจจัยหลัก"
+      }
+    ]
+  },
+  "zh": {
+    "roleplay": [
+      {
+        "id": "zh-rp-1",
+        "title": "ซื้อของที่ตลาดจีน (Shopping)",
+        "level": "HSK 1–2",
+        "start": "step1",
+        "nodes": {
+          "step1": {
+            "bot": "你好！欢迎光临，想买点儿什么？",
+            "botPinyin": "Nǐ hǎo! Huānyíng guānglín, xiǎng mǎi diǎnr shénme?",
+            "botTh": "สวัสดีครับ ยินดีต้อนรับ อยากซื้ออะไรดีครับ?",
+            "choices": [
+              {
+                "text": "你好，我想买一些苹果。多少钱一斤？",
+                "pinyin": "Nǐ hǎo, wǒ xiǎng mǎi yìxiē píngguǒ. Duōshao qián yì jīn?",
+                "th": "สวัสดี อยากซื้อแอปเปิ้ล กิโลละ/ชั่งละเท่าไหร่?",
+                "next": "step2",
+                "tip": "ถามราคาเป็นจิน (1 จิน = 500 กรัม) ได้ตรงวัฒนธรรมจีน!"
+              },
+              {
+                "text": "苹果？",
+                "pinyin": "Píngguǒ?",
+                "th": "แอปเปิ้ล?",
+                "next": "step2Alt",
+                "tip": "ลองพูดเป็นประโยคเต็มจะสื่อสารได้ชัดเจนขึ้นครับ"
+              }
+            ]
+          },
+          "step2": {
+            "bot": "很新鲜的！十块钱一斤。你要几斤？",
+            "botPinyin": "Hěn xīnxiān de! Shí kuài qián yì jīn. Nǐ yào jǐ jīn?",
+            "botTh": "สดมากเลยครับ! 10 หยวนต่อจิน รับกี่จินดีครับ?",
+            "choices": [
+              {
+                "text": "我要两斤，谢谢！",
+                "pinyin": "Wǒ yào liǎng jīn, xièxie!",
+                "th": "เอา 2 จิน ขอบคุณครับ!",
+                "next": "endGood",
+                "tip": "เยี่ยมมาก! ใช้ 两 (liǎng) กับลักษณนามถูกต้อง"
+              }
+            ]
+          },
+          "step2Alt": {
+            "bot": "有啊！十块钱一斤，很甜的。",
+            "botPinyin": "Yǒu a! Shí kuài qián yì jīn, hěn tián de.",
+            "botTh": "มีครับ! 10 หยวนต่อจิน หวานมากเลย",
+            "choices": [
+              {
+                "text": "好的，那我要两斤。",
+                "pinyin": "Hǎo de, nà wǒ yào liǎng jīn.",
+                "th": "โอเค งั้นเอา 2 จินครับ",
+                "next": "endGood",
+                "tip": "ดีมากครับ! ตอบจบชัดเจน"
+              }
+            ]
+          },
+          "endGood": {
+            "bot": "一共二十块，可以用手机支付。慢走，欢迎下次再来！",
+            "botPinyin": "Yígòng èrshí kuài, kěyǐ yòng shǒujī zhīfù. Màn zǒu, huānyíng xià cì zài lái!",
+            "botTh": "ทั้งหมด 20 หยวน สแกนจ่ายด้วยมือถือได้เลยครับ เดินทางปลอดภัย โอกาสหน้าเชิญใหม่ครับ!",
+            "done": true
+          }
+        }
+      }
+    ],
+    "grammar": [
+      {
+        "id": "zh-g-1",
+        "title": "โครงสร้าง 是 ... 的 (เน้นเวลา / สถานที่ / วิธีการ)",
+        "level": "HSK 2",
+        "formula": "ประธาน + 是 + (เวลา/สถานที่/วิธี) + กริยา + 的",
+        "explanation": "ใช้เมื่อเหตุการณ์เกิดขึ้นแล้ว และต้องการเน้นรายละเอียดว่าเกิด 'เมื่อไหร่' 'ที่ไหน' หรือ 'อย่างไร'",
+        "examples": [
+          {
+            "target": "我是坐飞机来的。 (Wǒ shì zuò fēijī lái de.)",
+            "th": "ฉันนั่งเครื่องบินมา (เน้นวิธีการ)"
+          },
+          {
+            "target": "他昨天是在北京买的。 (Tā zuótiān shì zài Běijīng mǎi de.)",
+            "th": "เขาซื้อที่ปักกิ่งเมื่อวาน (เน้นสถานที่)"
+          }
+        ],
+        "tip": "สามารถละคำว่า 是 ในประโยคบอกเล่าได้ แต่ห้ามละในประโยคปฏิเสธ (不是...的)"
+      },
+      {
+        "id": "zh-g-2",
+        "title": "โครงสร้าง 虽然 ... 但是 ... (แม้ว่า ... แต่ว่า ...)",
+        "level": "HSK 3",
+        "formula": "虽然 + ประโยคที่ 1 ， 但是 + ประโยคที่ 2",
+        "explanation": "ในภาษาจีนต้องใช้คำเชื่อมเป็นคู่ (虽然 คู่กับ 但是) ต่างจากภาษาอังกฤษที่ใช้ although และ but พร้อมกันไม่ได้!",
+        "examples": [
+          {
+            "target": "虽然中文有点儿难，但是很有意思。",
+            "th": "แม้ว่าภาษาจีนจะยากนิดหน่อย แต่น่าสนใจมาก"
+          }
+        ],
+        "tip": "ออกสอบ HSK 3 และ 4 บ่อยมาก จำคู่ 虽然...但是... และ 因为...所以... ให้แม่น"
+      }
+    ],
+    "sentenceBuilder": [
+      {
+        "id": "zh-sb-1",
+        "promptTh": "ฉันกำลังเตรียมตัวสำหรับสอบ HSK",
+        "tiles": [
+          "我",
+          "正在",
+          "准备",
+          "HSK",
+          "考试。"
+        ],
+        "answer": "我正在准备HSK考试。",
+        "joinNoSpace": true,
+        "explain": "โครงสร้างกำลังกระทำ: 主语 (ประธาน) + 正在 + กริยา + กรรม"
+      },
+      {
+        "id": "zh-sb-2",
+        "promptTh": "แม้ว่าวันนี้ฝนจะตก แต่เขาก็ยังมาทำงาน",
+        "tiles": [
+          "虽然",
+          "今天",
+          "下雨，",
+          "但是",
+          "他",
+          "还是",
+          "来",
+          "上班了。"
+        ],
+        "answer": "虽然今天下雨，但是他还是来上班了。",
+        "joinNoSpace": true,
+        "explain": "ใช้คู่คำเชื่อม 虽然 ... 但是 ... และ 还是 (ยังคง)"
+      }
+    ],
+    "writingPrompts": [
+      {
+        "id": "zh-wr-1",
+        "title": "แนะนำตัวเองสั้น ๆ (HSK 2–3)",
+        "prompt": "เขียนแนะนำตัวเองเป็นภาษาจีน (30–60 ตัวอักษร) บอกชื่อ อาชีพหรือสถานะ และเหตุผลที่เรียนภาษาจีน",
+        "checklist": [
+          "你好，我叫...",
+          "我现在...",
+          "因为...所以..."
+        ],
+        "sample": "你好！我叫小艾，是泰国人。我现在在曼谷工作。因为我很喜欢中国文化，也想用中文和朋友交流，所以我每天都在学习中文。"
+      }
+    ],
+    "exam": [
+      {
+        "id": "zh-ex-1",
+        "section": "Vocabulary (HSK 2)",
+        "q": "“请问，洗手间在_____？” คำใดเติมได้ถูกต้อง?",
+        "options": [
+          "什么",
+          "哪儿",
+          "多少",
+          "几"
+        ],
+        "answer": 1,
+        "explain": "哪儿 (nǎr) แปลว่า ที่ไหน ใช้ถามสถานที่"
+      },
+      {
+        "id": "zh-ex-2",
+        "section": "Grammar (HSK 3)",
+        "q": "_____ 下雨了，但是我们还是去公园散步。",
+        "options": [
+          "因为",
+          "所以",
+          "虽然",
+          "如果"
+        ],
+        "answer": 2,
+        "explain": "ประโยคหลังมี 但是 จึงต้องจับคู่กับ 虽然 (แม้ว่า)"
+      },
+      {
+        "id": "zh-ex-3",
+        "section": "Meaning (HSK 3)",
+        "q": "คำว่า “习惯 (xíguàn)” มีความหมายว่าอย่างไร?",
+        "options": [
+          "เตรียมตัว",
+          "แก้ไข",
+          "ความเคยชิน / คุ้นเคย",
+          "แนะนำ"
+        ],
+        "answer": 2,
+        "explain": "习惯 แปลว่า ความเคยชิน หรือ คุ้นเคย"
+      },
+      {
+        "id": "zh-ex-4",
+        "section": "Reading (HSK 3)",
+        "q": "ประโยค “我坐地铁去公司。” หมายความว่าอย่างไร?",
+        "options": [
+          "ฉันขับรถไปบริษัท",
+          "ฉันนั่งรถไฟฟ้าใต้ดินไปบริษัท",
+          "ฉันเดินไปบริษัท",
+          "ฉันนั่งรถเมล์ไปบริษัท"
+        ],
+        "answer": 1,
+        "explain": "坐地铁 = นั่งรถไฟฟ้าใต้ดิน (subway/metro)"
+      },
+      {
+        "id": "zh-ex-5",
+        "section": "Pinyin & Tones",
+        "q": "พินอินของคำว่า “谢谢 (ขอบคุณ)” ที่ถูกต้องคือข้อใด?",
+        "options": [
+          "xīe xīe",
+          "xiè xie",
+          "xié xiě",
+          "xiē xiè"
+        ],
+        "answer": 1,
+        "explain": "谢谢 อ่านว่า xièxie (เสียง 4 ตามด้วยเสียงเบา)"
+      }
+    ]
+  }
+}
