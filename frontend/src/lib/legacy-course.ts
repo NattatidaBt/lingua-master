@@ -1,4 +1,5 @@
 import rawData from "./legacy-course.json";
+import { EXTRA_COURSE_PACKS } from "./course-expansion";
 import type { ActivityKey } from "./activity";
 import type { Lang } from "@/types/linguamaster";
 
@@ -82,7 +83,15 @@ interface LegacyLangPack {
 const DATA = rawData as unknown as Record<Lang, LegacyLangPack>;
 
 export function getLegacyPack(lang: Lang): LegacyLangPack {
-  return DATA[lang];
+  const base = DATA[lang];
+  const extra = EXTRA_COURSE_PACKS[lang];
+  return {
+    roleplay: [...base.roleplay, ...extra.roleplay],
+    grammar: [...base.grammar, ...extra.grammar],
+    sentenceBuilder: [...base.sentenceBuilder, ...extra.sentenceBuilder],
+    writingPrompts: [...base.writingPrompts, ...extra.writingPrompts],
+    exam: [...base.exam, ...extra.exam],
+  };
 }
 
 /** What the learner must actually do for a course unit to complete automatically. */

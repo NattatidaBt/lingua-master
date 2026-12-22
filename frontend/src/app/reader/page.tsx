@@ -11,6 +11,7 @@ import { SpeakButton } from "@/components/SpeakButton";
 import { TonePinyin } from "@/components/TonePinyin";
 import { useLang } from "@/components/LanguageProvider";
 import { recordActivity } from "@/lib/activity";
+import { READER_LIBRARY } from "@/lib/reader-library";
 import { scheduleCloudSync } from "@/lib/sync";
 import type { Lang, LookupToken, SrsCard } from "@/types/linguamaster";
 
@@ -131,6 +132,39 @@ export default function ReaderPage() {
         </div>
         <span className="chip">{lang === "zh" ? "ภาษาจีนกลาง" : "ภาษาอังกฤษ"}</span>
       </div>
+
+      {/* Graded Reader Library */}
+      <section className="card space-y-3">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <h2 className="text-xs font-extrabold uppercase tracking-wider text-muted">
+            คลังบทอ่านสั้นพร้อมเรียน ({READER_LIBRARY[lang].length} เรื่อง · กดเลือกแล้ววิเคราะห์ทันที)
+          </h2>
+        </div>
+        <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
+          {READER_LIBRARY[lang].map((art) => {
+            const active = input.trim() === art.text.trim();
+            return (
+              <button
+                key={art.id}
+                type="button"
+                onClick={() => {
+                  setInput(art.text);
+                  analyze(lang, art.text);
+                }}
+                className={`rounded-xl border p-3 text-left transition ${
+                  active ? "border-accent bg-accent-soft/60" : "border-line bg-surface hover:border-accent"
+                }`}
+              >
+                <div className="flex items-center justify-between gap-2">
+                  <span className="chip">{art.level}</span>
+                  <span className="text-[11px] font-semibold text-muted">{art.topic}</span>
+                </div>
+                <div className="mt-1.5 text-sm font-extrabold text-ink">{art.title}</div>
+              </button>
+            );
+          })}
+        </div>
+      </section>
 
       {/* Input Card */}
       <section className="card space-y-3">

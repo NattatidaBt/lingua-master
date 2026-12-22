@@ -2,8 +2,8 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { ArrowLeft, ArrowRight, RotateCw } from "lucide-react";
-import { isCardDue, isCardMastered, scheduleSrsCard, STARTER_CARDS } from "@/lib/srs";
+import { ArrowLeft, ArrowRight, Plus, RotateCw } from "lucide-react";
+import { EXTRA_VOCAB_PACKS, isCardDue, isCardMastered, scheduleSrsCard, STARTER_CARDS } from "@/lib/srs";
 import { readStoredSrsCards, writeStoredSrsCards } from "@/components/SaveToSrsButton";
 import { SpeakButton } from "@/components/SpeakButton";
 import { TonePinyin } from "@/components/TonePinyin";
@@ -16,6 +16,8 @@ export default function FlashcardsPage() {
   const [cards, setCards] = useState<SrsCard[]>(STARTER_CARDS);
   const [idx, setIdx] = useState(0);
   const [flipped, setFlipped] = useState(false);
+  const [dueOnly, setDueOnly] = useState(false);
+  const [packNotice, setPackNotice] = useState("");
 
   useEffect(() => {
     const load = () => {
@@ -31,10 +33,27 @@ export default function FlashcardsPage() {
     return () => window.removeEventListener("lm:data-synced", load);
   }, []);
 
-  const langCards = cards.filter((c) => c.lang === lang);
+  const allLangCards = cards.filter((c) => c.lang === lang);
+  const langCards = dueOnly ? allLangCards.filter((c) => isCardDue(c)) : allLangCards;
   const current = langCards[idx % Math.max(1, langCards.length)];
-  const dueCount = langCards.filter((c) => isCardDue(c)).length;
-  const masteredCount = langCards.filter((c) => isCardMastered(c)).length;
+  const dueCount = allLangCards.filter((c) => isCardDue(c)).length;
+  const masteredCount = allLangCards.filter((c) => isCardMastered(c)).length;
+
+  function addCorePack() {
+    const pack = EXTRA_VOCAB_PACKS[lang];
+    const existing = new Set(cards.filter((c) => c.lang === lang).map((c) => c.word.toLowerCase()));
+    const toAdd = pack.filter((c) => !existing.has(c.word.toLowerCase()));
+    if (toAdd.length === 0) {
+      setPackNotice("มีคำศัพท์ชุดนี้ครบในคลังแล้วครับ");
+      setTimeout(() => setPackNotice(""), 2200);
+      return;
+    }
+    const next = [...cards, ...toAdd];
+    setCards(next);
+    writeStoredSrsCards(next);
+    setPackNotice(`เพิ่มคำศัพท์ใหม่ ${toAdd.length} คำเรียบร้อย!`);
+    setTimeout(() => setPackNotice(""), 2500);
+  }
 
   useEffect(() => {
     setIdx(0);
@@ -81,11 +100,39 @@ export default function FlashcardsPage() {
           </h1>
           <p className="text-sm text-muted">ทบทวนแบบเว้นระยะ SM-2 — กด Space เพื่อพลิกการ์ด, ปุ่ม 1–4 เพื่อประเมินความจำ</p>
         </div>
-        <div className="flex gap-2">
+        <div className="flex flex-wrap gap-2">
           <span className="chip">รอทบทวน {dueCount}</span>
-          <span className="chip">จำแม่น {masteredCount}/{langCards.length}</span>
+          <span className="chip">จำแม่น {masteredCount}/{allLangCards.length}</span>
         </div>
       </div>
+
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <div className="flex flex-wrap gap-2">
+          <button type="button" onClick={addCorePack} className="btn-outline px-3 py-1.5 text-xs">
+            <Plus className="h-3.5 w-3.5" />
+            <span>{lang === "zh" ? "เพิ่มชุดคำศัพท์ HSK 1–4 (+10 คำ)" : "เพิ่มชุดคำศัพท์ A2–B2 (+10 คำ)"}</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              setDueOnly((v) => !v);
+              setIdx(0);
+              setFlipped(false);
+            }}
+            className={dueOnly ? "btn-primary px-3 py-1.5 text-xs" : "btn-outline px-3 py-1.5 text-xs"}
+          >
+            <span>เฉพาะคำถึงกำหนด ({dueCount})</span>
+          </button>
+        </div>
+        {packNotice && <span className="text-xs font-bold text-accent">{packNotice}</span>}
+      </div>
+
+      {langCards.length === 0 && (
+        <div className="card space-y-2 p-6 text-center">
+          <p className="text-base font-extrabold text-ink">ทบทวนครบทุกคำที่ถึงกำหนดแล้ว!</p>
+          <p className="text-xs text-muted">กดปิดโหมดเฉพาะคำถึงกำหนด หรือเพิ่มชุดคำศัพท์ใหม่เพื่อฝึกต่อได้เลยครับ</p>
+        </div>
+      )}
 
       {current && (
         <>

@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { Eye, EyeOff, Pause, Play, Repeat, Upload } from "lucide-react";
-import { DEMO_SRT_EN, DEMO_SRT_ZH, parseSubtitles, type SubtitleCue } from "@/lib/srt";
+import { DEMO_SRT_EN, DEMO_SRT_ZH, parseSubtitles, SHADOWING_PACKS, type SubtitleCue } from "@/lib/srt";
 import { useLang } from "@/components/LanguageProvider";
 import { recordActivity } from "@/lib/activity";
 import type { Lang } from "@/types/linguamaster";
@@ -113,23 +113,33 @@ export default function ShadowingPage() {
         <div>
           <h1 className="font-serif text-3xl font-bold text-ink">Subtitle Shadowing Player</h1>
           <p className="text-sm text-muted">
-            อัปโหลดไฟล์ .srt / .vtt (Migaku Light ฟรี 100%) — ฟังทีละประโยค วนซ้ำ A–B ปรับความเร็ว และซ่อนซับฝึกหูจริง
+            เลือกบทฝึกตามระดับหรืออัปโหลดไฟล์ .srt / .vtt — ฟังทีละประโยค วนซ้ำ A–B ปรับความเร็ว และซ่อนซับฝึกหู (ใช้เสียง Neural TTS สำหรับฝึกจังหวะการพูด)
           </p>
         </div>
         <div className="flex flex-wrap gap-2">
-          <button
-            type="button"
-            onClick={() => loadText(lang, lang === "zh" ? DEMO_SRT_ZH : DEMO_SRT_EN)}
-            className="btn-outline"
-          >
-            โหลดตัวอย่าง ({lang === "zh" ? "จีน .srt" : "อังกฤษ .srt"})
-          </button>
           <label className="btn-primary cursor-pointer">
             <Upload className="h-4 w-4" />
             <span>อัปโหลด .srt / .vtt</span>
             <input type="file" accept=".srt,.vtt,.txt" onChange={handleFile} className="sr-only" />
           </label>
         </div>
+      </div>
+
+      {/* Graded Shadowing Packs */}
+      <div className="flex flex-wrap gap-2">
+        {SHADOWING_PACKS[lang].map((pack) => {
+          const active = rawText.trim() === pack.srt.trim();
+          return (
+            <button
+              key={pack.id}
+              type="button"
+              onClick={() => loadText(lang, pack.srt)}
+              className={active ? "btn-primary px-3 py-1.5 text-xs" : "btn-outline px-3 py-1.5 text-xs"}
+            >
+              <span>{pack.level} · {pack.title}</span>
+            </button>
+          );
+        })}
       </div>
 
       {/* Controls Bar */}
