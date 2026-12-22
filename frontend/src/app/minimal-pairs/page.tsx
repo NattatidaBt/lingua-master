@@ -13,6 +13,7 @@ import { TonePinyin } from "@/components/TonePinyin";
 import { scheduleCloudSync } from "@/lib/sync";
 import { useLang } from "@/components/LanguageProvider";
 import { recordActivity } from "@/lib/activity";
+import { addMistake } from "@/lib/mistakes";
 import type { Lang } from "@/types/linguamaster";
 
 const STATS_KEY = "lm_next_mp_stats_v1";
@@ -60,6 +61,20 @@ export default function MinimalPairsPage() {
     setSelected(side);
     const ok = side === question.answerSide;
     recordActivity(lang, "minimal-pairs", ok ? 2 : 1);
+    if (!ok) {
+      const p = question.pair;
+      const rightWord = question.answerSide === 0 ? p.a : p.b;
+      const rightTh = question.answerSide === 0 ? p.thA : p.thB;
+      const wrongWord = side === 0 ? p.a : p.b;
+      const wrongTh = side === 0 ? p.thA : p.thB;
+      addMistake({
+        lang,
+        kind: "ear",
+        original: wrongWord,
+        target: rightWord,
+        noteTh: `${rightTh} (เทียบกับ ${wrongWord}: ${wrongTh})`,
+      });
+    }
     setStats((prev) => {
       const cur = prev[lang][question.groupId] ?? { correct: 0, total: 0 };
       const next = {

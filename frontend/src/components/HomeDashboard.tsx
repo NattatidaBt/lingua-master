@@ -314,15 +314,15 @@ export function HomeDashboard({ health, wotdEn, wotdZh }: Props) {
                 : "เน้น American IPA และการเน้นพยางค์ ฝึกแยกเสียงที่ไม่คุ้นเคยด้วย Minimal Pairs อ่านบทความจริง และจำคำศัพท์ด้วย SM-2 Flashcards"}
             </p>
             <div className="flex flex-wrap gap-2 pt-1">
-              <Link href="/flashcards" className="btn-primary px-4 py-2 text-xs">
+              <Link href="/sprint" className="btn-primary px-4 py-2 text-xs">
                 <Play className="h-3.5 w-3.5" />
                 <span>เริ่มรอบฝึกวันนี้ (5 นาที)</span>
               </Link>
-              <Link href="/reader" className="btn-outline px-4 py-2 text-xs">
-                <span>เล่นคำศัพท์ &amp; อ่าน</span>
+              <Link href="/ai-tutor" className="btn-outline px-4 py-2 text-xs">
+                <span>คุยสดกับ AI</span>
               </Link>
-              <Link href="/placement" className="btn-outline px-4 py-2 text-xs">
-                <span>{placement[lang] ? `ระดับของคุณ: ${placement[lang]?.level}` : "วัดระดับ & แผนเรียน (3 นาที)"}</span>
+              <Link href="/mistakes" className="btn-outline px-4 py-2 text-xs">
+                <span>สมุดรวมจุดอ่อน</span>
               </Link>
             </div>
           </div>

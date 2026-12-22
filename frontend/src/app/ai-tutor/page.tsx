@@ -1,12 +1,14 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { Bot, Lightbulb, Mic, MicOff, RotateCcw, Send, Sparkles, Volume2, VolumeX } from "lucide-react";
+import { Bot, CheckCircle2, Lightbulb, Mic, MicOff, Plus, RotateCcw, Send, Sparkles, Volume2, VolumeX } from "lucide-react";
 import { useLang } from "@/components/LanguageProvider";
 import { SpeakButton } from "@/components/SpeakButton";
-import { recordActivity } from "@/lib/activity";
+import { readStoredSrsCards, writeStoredSrsCards } from "@/components/SaveToSrsButton";
+import { addDailyXp, recordActivity } from "@/lib/activity";
+import { addMistake } from "@/lib/mistakes";
 import { playSfx } from "@/lib/sfx";
-import type { Lang } from "@/types/linguamaster";
+import type { Lang, SrsCard } from "@/types/linguamaster";
 
 interface TutorStatus {
   geminiConfigured: boolean;
@@ -176,6 +178,7 @@ export default function AiTutorPage() {
   const [autoSpeak, setAutoSpeak] = useState(true);
   const [showTh, setShowTh] = useState(true);
   const [showHints, setShowHints] = useState(false);
+  const [savedSentences, setSavedSentences] = useState<Set<string>>(new Set());
   const [errorMsg, setErrorMsg] = useState("");
 
   const recRef = useRef<SpeechRecLike | null>(null);
@@ -289,6 +292,15 @@ export default function AiTutorPage() {
         note: data.note,
       };
       setTurns((prev) => [...prev, replyTurn]);
+      if (data.correction || data.naturalAlternative) {
+        addMistake({
+          lang,
+          kind: "ai",
+          original: text,
+          target: data.naturalAlternative || text,
+          noteTh: data.correction || "วิธีพูดให้ธรรมชาติขึ้นจาก AI Tutor",
+        });
+      }
       recordActivity(lang, "dialogues", 5);
       playSfx("ok");
       speakText(data.reply);
@@ -340,6 +352,35 @@ export default function AiTutorPage() {
     recRef.current = rec;
     setListening(true);
     rec.start();
+  }
+
+  function mineSentence(sentence: string, pinyin = "", th = "") {
+    const clean = sentence.trim();
+    if (!clean) return;
+    const existing = readStoredSrsCards();
+    if (!existing.some((c) => c.lang === lang && c.word.toLowerCase() === clean.toLowerCase())) {
+      const card: SrsCard = {
+        id: `mine-${lang}-${Date.now()}`,
+        lang,
+        word: clean,
+        phonetic: pinyin,
+        meaningTh: th || "ประโยคจากการคุยกับ AI",
+        meaningEn: "",
+        example: clean,
+        exampleTh: th,
+        level: level,
+        category: "Sentence Mining",
+        reps: 0,
+        interval: 0,
+        ease: 2.5,
+        lapses: 0,
+        due: 0,
+      };
+      writeStoredSrsCards([card, ...existing]);
+      addDailyXp(5);
+    }
+    setSavedSentences((prev) => new Set(prev).add(clean));
+    playSfx("ok");
   }
 
   function resetChat() {
@@ -466,27 +507,73 @@ export default function AiTutorPage() {
                       <p className="font-semibold text-amber-900 dark:text-amber-200">คำแนะนำ: {t.correction}</p>
                     )}
                     {t.naturalAlternative && (
-                      <p className="text-ink">
-                        พูดให้ธรรมชาติขึ้น:{" "}
-                        <strong className={lang === "zh" ? "font-zh" : ""}>{t.naturalAlternative}</strong>
-                      </p>
+                      <div className="flex flex-wrap items-center justify-between gap-2 pt-0.5">
+                        <p className="text-ink">
+                          พูดให้ธรรมชาติขึ้น:{" "}
+                          <strong className={lang === "zh" ? "font-zh" : ""}>{t.naturalAlternative}</strong>
+                        </p>
+                        <button
+                          type="button"
+                          onClick={() =>
+                            mineSentence(t.naturalAlternative || "", "", t.correction || "ประโยคธรรมชาติจาก AI")
+                          }
+                          disabled={savedSentences.has(t.naturalAlternative)}
+                          className="inline-flex items-center gap-1 rounded-lg border border-amber-400/70 bg-surface px-2 py-0.5 text-[11px] font-bold text-ink hover:border-accent disabled:opacity-60"
+                        >
+                          {savedSentences.has(t.naturalAlternative) ? (
+                            <>
+                              <CheckCircle2 className="h-3 w-3 text-accent" />
+                              <span>เก็บแล้ว</span>
+                            </>
+                          ) : (
+                            <>
+                              <Plus className="h-3 w-3" />
+                              <span>เก็บเข้า Flashcards</span>
+                            </>
+                          )}
+                        </button>
+                      </div>
                     )}
                   </div>
                 )}
 
-                {t.provider && (
-                  <div className="mt-2 flex flex-wrap items-center gap-1.5 text-[10px] font-bold text-muted">
-                    <Bot className="h-3 w-3" />
-                    <span>
-                      {t.provider === "gemini"
-                        ? "Gemini"
-                        : t.provider === "groq"
-                          ? t.failoverUsed
-                            ? "Groq (สลับอัตโนมัติ)"
-                            : "Groq"
-                          : "Offline Practice"}
-                    </span>
-                    {t.note && <span>· {t.note}</span>}
+                {t.role === "assistant" && (
+                  <div className="mt-2 flex flex-wrap items-center justify-between gap-2">
+                    <div className="flex flex-wrap items-center gap-1.5 text-[10px] font-bold text-muted">
+                      {t.provider && (
+                        <>
+                          <Bot className="h-3 w-3" />
+                          <span>
+                            {t.provider === "gemini"
+                              ? "Gemini"
+                              : t.provider === "groq"
+                                ? t.failoverUsed
+                                  ? "Groq (สลับอัตโนมัติ)"
+                                  : "Groq"
+                                : "Offline Practice"}
+                          </span>
+                          {t.note && <span>· {t.note}</span>}
+                        </>
+                      )}
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => mineSentence(t.text, t.pinyin || "", t.translationTh || "")}
+                      disabled={savedSentences.has(t.text)}
+                      className="inline-flex items-center gap-1 text-[11px] font-bold text-accent hover:underline disabled:opacity-60"
+                    >
+                      {savedSentences.has(t.text) ? (
+                        <>
+                          <CheckCircle2 className="h-3 w-3" />
+                          <span>เก็บประโยคแล้ว (+5 XP)</span>
+                        </>
+                      ) : (
+                        <>
+                          <Plus className="h-3 w-3" />
+                          <span>เก็บประโยคนี้เข้า Flashcards</span>
+                        </>
+                      )}
+                    </button>
                   </div>
                 )}
               </div>

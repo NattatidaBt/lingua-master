@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import {
   Activity,
+  AlertCircle,
   AudioLines,
   BookA,
   BookOpen,
@@ -30,6 +31,7 @@ import {
   Volume2,
   VolumeX,
   X,
+  Zap,
 } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import { CommandPalette } from "./CommandPalette";
@@ -58,9 +60,11 @@ const NAV_GROUPS: NavGroup[] = [
     title: "หลัก",
     items: [
       { href: "/", label: "หน้าหลัก", icon: Home },
+      { href: "/sprint", label: "รอบฝึก 5 นาที", icon: Zap },
       { href: "/course", label: "เส้นทางบทเรียน", icon: GitBranch },
       { href: "/placement", label: "วัดระดับ", icon: Compass },
       { href: "/flashcards", label: "คำศัพท์ (SRS)", icon: Layers, badgeKey: "due" },
+      { href: "/mistakes", label: "สมุดรวมจุดอ่อน", icon: AlertCircle },
     ],
   },
   {
@@ -176,6 +180,7 @@ export function Navbar() {
         "lm_next_progress_v1",
         "lm_next_course_done_v1",
         "lm_next_writing_drafts_v1",
+        "lm_next_mistakes_v1",
       ];
       for (const k of keysToClear) window.localStorage.removeItem(k);
     } catch {
