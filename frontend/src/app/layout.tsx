@@ -1,40 +1,10 @@
 import type { Metadata, Viewport } from "next";
-import { Fraunces, Noto_Sans_SC, Noto_Sans_Thai, Noto_Serif_SC, Plus_Jakarta_Sans } from "next/font/google";
 import "./globals.css";
 import { Navbar } from "@/components/Navbar";
 import { PwaProvider } from "@/components/PwaProvider";
 
-const thai = Noto_Sans_Thai({
-  subsets: ["thai", "latin"],
-  weight: ["400", "500", "600", "700"],
-  variable: "--font-thai",
-});
-
-const jakarta = Plus_Jakarta_Sans({
-  subsets: ["latin"],
-  weight: ["500", "600", "700", "800"],
-  variable: "--font-jakarta",
-});
-
-const fraunces = Fraunces({
-  subsets: ["latin"],
-  weight: ["600", "700"],
-  variable: "--font-fraunces",
-});
-
-const zhSans = Noto_Sans_SC({
-  subsets: ["latin"],
-  weight: ["400", "500", "700"],
-  variable: "--font-zh-sans",
-  preload: false,
-});
-
-const zhSerif = Noto_Serif_SC({
-  subsets: ["latin"],
-  weight: ["500", "700"],
-  variable: "--font-zh-serif",
-  preload: false,
-});
+const GOOGLE_FONTS_HREF =
+  "https://fonts.googleapis.com/css2?family=Fraunces:wght@600;700&family=Noto+Sans+SC:wght@400;500;700&family=Noto+Sans+Thai:wght@400;500;600;700&family=Noto+Serif+SC:wght@500;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap";
 
 export const viewport: Viewport = {
   themeColor: "#15803d",
@@ -53,11 +23,12 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html
-      lang="th"
-      className={`${thai.variable} ${jakarta.variable} ${fraunces.variable} ${zhSans.variable} ${zhSerif.variable}`}
-      suppressHydrationWarning
-    >
+    <html lang="th" suppressHydrationWarning>
+      <head>
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
+        <link rel="stylesheet" href={GOOGLE_FONTS_HREF} />
+      </head>
       <body className="min-h-screen font-sans antialiased">
         <a
           href="#main-content"
