@@ -174,6 +174,15 @@ const OPENERS: Record<
   },
 };
 
+const MISSION_GOALS: Record<string, string> = {
+  parent: "ภารกิจ: โต้ตอบสั้นๆ 3 รอบโดยไม่พิมพ์ภาษาไทย (+30 XP)",
+  free: "ภารกิจ: คุยเรื่องชีวิตประจำวันให้ครบ 3 รอบโดยไม่พิมพ์ภาษาไทย (+30 XP)",
+  cafe: "ภารกิจ: สั่งเครื่องดื่มและพูดคุยกับบาริสต้าครบ 3 รอบโดยไม่ใช้ภาษาไทย (+30 XP)",
+  interview: "ภารกิจ: ตอบคำถามสัมภาษณ์ครบ 3 รอบเป็นภาษาเป้าหมายล้วน (+30 XP)",
+  travel: "ภารกิจ: สื่อสารเรื่องการเดินทาง/โรงแรมครบ 3 รอบโดยไม่ใช้ภาษาไทย (+30 XP)",
+  work: "ภารกิจ: อัปเดตงานกับเพื่อนร่วมงานครบ 3 รอบเป็นภาษาเป้าหมายล้วน (+30 XP)",
+};
+
 type SpeechRecLike = {
   lang: string;
   interimResults: boolean;
@@ -199,6 +208,8 @@ export default function AiTutorPage() {
   const [showTh, setShowTh] = useState(true);
   const [showHints, setShowHints] = useState(false);
   const [savedSentences, setSavedSentences] = useState<Set<string>>(new Set());
+  const [missionTurns, setMissionTurns] = useState(0);
+  const [missionWon, setMissionWon] = useState(false);
   const [errorMsg, setErrorMsg] = useState("");
 
   const recRef = useRef<SpeechRecLike | null>(null);
@@ -232,6 +243,8 @@ export default function AiTutorPage() {
       },
     ]);
     setShowHints(false);
+    setMissionTurns(0);
+    setMissionWon(false);
     setErrorMsg("");
   }, [lang, scenario]);
 
@@ -322,6 +335,15 @@ export default function AiTutorPage() {
         });
       }
       recordActivity(lang, "dialogues", 5);
+      const hasThai = /[\u0e00-\u0e7f]/.test(text);
+      if (!hasThai && !missionWon) {
+        const nextCount = missionTurns + 1;
+        setMissionTurns(nextCount);
+        if (nextCount >= 3) {
+          setMissionWon(true);
+          addDailyXp(30);
+        }
+      }
       playSfx("ok");
       speakText(data.reply);
     } catch {
@@ -416,6 +438,8 @@ export default function AiTutorPage() {
       },
     ]);
     setShowHints(false);
+    setMissionTurns(0);
+    setMissionWon(false);
     setErrorMsg("");
   }
 
@@ -496,6 +520,20 @@ export default function AiTutorPage() {
             </button>
           ))}
         </div>
+      </div>
+
+      {/* Mission Bar */}
+      <div
+        className={`flex flex-wrap items-center justify-between gap-2 rounded-xl border px-4 py-2.5 text-xs ${
+          missionWon
+            ? "border-accent bg-accent-soft/70 font-bold text-accent"
+            : "border-line bg-surface-2/50 text-ink"
+        }`}
+      >
+        <span className="font-bold">
+          {missionWon ? "ทำภารกิจสำเร็จแล้ว! รับโบนัส +30 XP" : MISSION_GOALS[scenario] || MISSION_GOALS.free}
+        </span>
+        <span className="chip">{Math.min(missionTurns, 3)} / 3 รอบ</span>
       </div>
 
       {/* Chat Stream */}

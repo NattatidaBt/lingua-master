@@ -32,6 +32,8 @@ TIMEOUT_SEC = 18
 
 _DISCOVERED_GEMINI: str | None = None
 _DISCOVERED_GROQ: str | None = None
+_STORY_CACHE: dict[str, dict[str, Any]] = {}
+_EXPLAIN_CACHE: dict[str, dict[str, Any]] = {}
 
 SCENARIOS = {
     "parent": "Warm native parent teaching a young child to speak through simple, repetitive everyday words",
@@ -356,3 +358,227 @@ def generate_tutor_reply(
     else:
         reason = f"โควต้าหรือการเชื่อมต่อชั่วคราวขัดข้อง ({', '.join(errors)}) กำลังใช้โหมดสำรองออฟไลน์"
     return _offline_fallback(lang, message, reason)
+
+
+def _parse_any_json(raw: str) -> dict[str, Any]:
+    txt = (raw or "").strip()
+    if txt.startswith("```"):
+        txt = re.sub(r"^```(?:json)?\s*", "", txt)
+        txt = re.sub(r"\s*```$", "", txt)
+    start = txt.find("{")
+    end = txt.rfind("}")
+    if start != -1 and end != -1 and end > start:
+        txt = txt[start : end + 1]
+    obj = json.loads(txt)
+    if not isinstance(obj, dict):
+        raise ValueError("Expected JSON object")
+    return obj
+
+
+def _call_provider_json(system_prompt: str, user_prompt: str) -> tuple[str, str, dict[str, Any]] | None:
+    """Calls Gemini -> Groq (with 404 model auto-discovery) and returns (provider, model, json_dict)."""
+    global _DISCOVERED_GEMINI, _DISCOVERED_GROQ
+    gemini_key = (os.environ.get("GEMINI_API_KEY") or "").strip()
+    groq_key = (os.environ.get("GROQ_API_KEY") or "").strip()
+
+    if gemini_key:
+        model = _DISCOVERED_GEMINI or (os.environ.get("GEMINI_MODEL") or GEMINI_CANDIDATES[0]).strip()
+        for attempt_model in (model, None):
+            m = attempt_model
+            if m is None:
+                try:
+                    m = _discover_gemini_model(gemini_key)
+                except Exception:
+                    break
+                if not m or m == model:
+                    break
+            try:
+                url = f"https://generativelanguage.googleapis.com/v1beta/models/{m}:generateContent"
+                payload = {
+                    "systemInstruction": {"parts": [{"text": system_prompt}]},
+                    "contents": [{"role": "user", "parts": [{"text": user_prompt}]}],
+                    "generationConfig": {"temperature": 0.65, "maxOutputTokens": 700, "responseMimeType": "application/json"},
+                }
+                req = urllib.request.Request(
+                    url,
+                    data=json.dumps(payload).encode("utf-8"),
+                    headers={"Content-Type": "application/json", "x-goog-api-key": gemini_key},
+                    method="POST",
+                )
+                with urllib.request.urlopen(req, timeout=TIMEOUT_SEC) as resp:
+                    data = json.loads(resp.read().decode("utf-8"))
+                raw_text = "".join(str(p.get("text") or "") for p in data["candidates"][0]["content"]["parts"])
+                _DISCOVERED_GEMINI = m
+                return ("gemini", m, _parse_any_json(raw_text))
+            except urllib.error.HTTPError as e:
+                if e.code != 404:
+                    break
+            except Exception:
+                break
+
+    if groq_key:
+        model = _DISCOVERED_GROQ or (os.environ.get("GROQ_MODEL") or GROQ_CANDIDATES[0]).strip()
+        for attempt_model in (model, None):
+            m = attempt_model
+            if m is None:
+                try:
+                    m = _discover_groq_model(groq_key)
+                except Exception:
+                    break
+                if not m or m == model:
+                    break
+            try:
+                payload = {
+                    "model": m,
+                    "messages": [
+                        {"role": "system", "content": system_prompt},
+                        {"role": "user", "content": user_prompt},
+                    ],
+                    "temperature": 0.65,
+                    "max_tokens": 700,
+                    "response_format": {"type": "json_object"},
+                }
+                req = urllib.request.Request(
+                    "https://api.groq.com/openai/v1/chat/completions",
+                    data=json.dumps(payload).encode("utf-8"),
+                    headers={
+                        "Content-Type": "application/json",
+                        "Authorization": f"Bearer {groq_key}",
+                        "User-Agent": "LinguaMaster-AITutor/1.0",
+                    },
+                    method="POST",
+                )
+                with urllib.request.urlopen(req, timeout=TIMEOUT_SEC) as resp:
+                    data = json.loads(resp.read().decode("utf-8"))
+                raw_text = data["choices"][0]["message"]["content"]
+                _DISCOVERED_GROQ = m
+                return ("groq", m, _parse_any_json(raw_text))
+            except urllib.error.HTTPError as e:
+                if e.code != 404:
+                    break
+            except Exception:
+                break
+
+    return None
+
+
+def generate_story(*, lang: str, level: str, words: list[str]) -> dict[str, Any]:
+    clean_words = [str(w).strip()[:40] for w in words if str(w).strip()][:6]
+    if not clean_words:
+        clean_words = ["学习", "朋友", "咖啡"] if lang == "zh" else ["schedule", "coffee", "improve"]
+
+    cache_key = f"{lang}:{level}:{'|'.join(sorted(w.lower() for w in clean_words))}"
+    if cache_key in _STORY_CACHE:
+        return {**_STORY_CACHE[cache_key], "cached": True}
+
+    target = "Mandarin Chinese (Simplified)" if lang == "zh" else "American English"
+    system_prompt = (
+        f"You are a warm language teacher writing a cozy, natural 4-5 sentence micro-story in {target} for a Thai learner at {level} level.\n"
+        "Respond ONLY with valid JSON with keys:\n"
+        '  "title": Short story title in target language,\n'
+        '  "story": 4-5 clear sentences naturally using ALL given vocabulary words,\n'
+        '  "translationTh": Natural Thai translation of the whole story.\n'
+        "Keep grammar clear, everyday, and accurate."
+    )
+    user_prompt = f"Use these words naturally in the story: {', '.join(clean_words)}"
+
+    hit = _call_provider_json(system_prompt, user_prompt)
+    if hit:
+        provider, model, obj = hit
+        story = str(obj.get("story") or "").strip()
+        if story:
+            res = {
+                "ok": True,
+                "provider": provider,
+                "model": model,
+                "cached": False,
+                "wordsUsed": clean_words,
+                "title": str(obj.get("title") or ("นิทานสั้นจากคำศัพท์ของคุณ")).strip(),
+                "story": story,
+                "translationTh": str(obj.get("translationTh") or "").strip(),
+            }
+            if len(_STORY_CACHE) > 80:
+                _STORY_CACHE.clear()
+            _STORY_CACHE[cache_key] = res
+            return res
+
+    # Offline fallback story
+    if lang == "zh":
+        joined = "、".join(clean_words[:4])
+        return {
+            "ok": True,
+            "provider": "fallback",
+            "model": "offline-story",
+            "cached": False,
+            "wordsUsed": clean_words,
+            "title": "今天的练习故事",
+            "story": f"今天天气很好，我和朋友一起练习中文。我们重点复习了这些词：{joined}。每天花十分钟阅读，进步会非常快！",
+            "translationTh": f"วันนี้อากาศดีมาก ฉันฝึกภาษาจีนกับเพื่อน พวกเราทบทวนคำเหล่านี้: {joined} อ่านวันละสิบนาทีจะเก่งไวมาก!",
+        }
+    joined = ", ".join(clean_words[:4])
+    return {
+        "ok": True,
+        "provider": "fallback",
+        "model": "offline-story",
+        "cached": False,
+        "wordsUsed": clean_words,
+        "title": "A Short Practice Story",
+        "story": f"This morning I sat at a quiet cafe to review my favorite words: {joined}. Reading them inside short sentences made each word much easier to remember and use aloud.",
+        "translationTh": f"เช้านี้ฉันนั่งที่คาเฟ่เงียบๆ เพื่อทบทวนคำศัพท์ที่ชอบ: {joined} การอ่านคำเหล่านี้ในประโยคสั้นๆ ช่วยให้จำและนำไปพูดได้ง่ายขึ้นมาก",
+    }
+
+
+def explain_exam_answer(
+    *,
+    lang: str,
+    question: str,
+    chosen: str,
+    correct: str,
+    base_explain: str,
+) -> dict[str, Any]:
+    cache_key = f"{lang}:{question[:100]}:{chosen[:40]}:{correct[:40]}"
+    if cache_key in _EXPLAIN_CACHE:
+        return {**_EXPLAIN_CACHE[cache_key], "cached": True}
+
+    system_prompt = (
+        "You are a clear, encouraging language tutor explaining an exam question to a Thai learner.\n"
+        "CRITICAL: The ground-truth correct answer is provided by the exam system. NEVER contradict or change the correct answer.\n"
+        "Respond ONLY with valid JSON with keys:\n"
+        '  "whyCorrect": Concise Thai explanation (1-2 sentences) of why the correct option is right,\n'
+        '  "whyWrong": Concise Thai explanation (1 sentence) of why the learner\'s chosen option does not fit (or "" if they answered correctly),\n'
+        '  "memoryTip": One practical Thai tip or pattern to remember this rule next time.'
+    )
+    user_prompt = (
+        f"Language: {lang}\nQuestion: {question}\n"
+        f"Learner chose: {chosen}\nGround-truth correct answer: {correct}\n"
+        f"Reference note: {base_explain}"
+    )
+
+    hit = _call_provider_json(system_prompt, user_prompt)
+    if hit:
+        provider, model, obj = hit
+        why_ok = str(obj.get("whyCorrect") or "").strip()
+        if why_ok:
+            res = {
+                "ok": True,
+                "provider": provider,
+                "model": model,
+                "cached": False,
+                "whyCorrect": why_ok,
+                "whyWrong": str(obj.get("whyWrong") or "").strip(),
+                "memoryTip": str(obj.get("memoryTip") or "").strip(),
+            }
+            if len(_EXPLAIN_CACHE) > 120:
+                _EXPLAIN_CACHE.clear()
+            _EXPLAIN_CACHE[cache_key] = res
+            return res
+
+    return {
+        "ok": True,
+        "provider": "fallback",
+        "model": "offline-explain",
+        "cached": False,
+        "whyCorrect": base_explain or f"คำตอบที่ถูกต้องคือ “{correct}”",
+        "whyWrong": "" if chosen == correct else f"ตัวเลือก “{chosen}” ยังไม่ตรงกับโครงสร้างหรือความหมายของประโยคนี้",
+        "memoryTip": "ลองอ่านประโยคเต็มพร้อมคำตอบที่ถูกออกเสียง 2 รอบเพื่อให้จำรูปแบบได้เป็นธรรมชาติ",
+    }

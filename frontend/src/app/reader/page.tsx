@@ -40,13 +40,56 @@ export default function ReaderPage() {
   const [srsCards, setSrsCards] = useState<SrsCard[]>([]);
   const [seenWords, setSeenWords] = useState<Set<string>>(new Set());
   const [knownWords, setKnownWords] = useState<Set<string>>(new Set());
+  const [storyLoading, setStoryLoading] = useState(false);
+  const [storyMeta, setStoryMeta] = useState<{ title: string; th: string; words: string[]; provider: string } | null>(null);
 
   useEffect(() => {
     setInput(SAMPLE_TEXT[lang]);
     setTokens(null);
     setSelected(null);
+    setStoryMeta(null);
     setError("");
   }, [lang]);
+
+  async function generateMyStory() {
+    if (storyLoading) return;
+    setStoryLoading(true);
+    setError("");
+    try {
+      const langCards = readStoredSrsCards().filter((c) => c.lang === lang);
+      const words = langCards.slice(0, 6).map((c) => c.word);
+      const res = await fetch("/api/ai-story", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ lang, level: lang === "zh" ? "HSK 2" : "A2", words }),
+      });
+      const data = (await res.json()) as {
+        ok?: boolean;
+        title?: string;
+        story?: string;
+        translationTh?: string;
+        wordsUsed?: string[];
+        provider?: string;
+        error?: string;
+      };
+      if (!res.ok || !data.ok || !data.story) {
+        setError(data.error || "ยังสร้างนิทานไม่ได้ชั่วคราว กรุณาลองใหม่");
+        return;
+      }
+      setInput(data.story);
+      setStoryMeta({
+        title: data.title || "นิทานจากคำศัพท์ของคุณ",
+        th: data.translationTh || "",
+        words: data.wordsUsed || words,
+        provider: data.provider || "ai",
+      });
+      await analyze(lang, data.story);
+    } catch {
+      setError("เชื่อมต่อ AI Story ไม่สำเร็จ กรุณาลองใหม่อีกครั้ง");
+    } finally {
+      setStoryLoading(false);
+    }
+  }
 
   useEffect(() => {
     const load = () => {
@@ -133,13 +176,37 @@ export default function ReaderPage() {
         <span className="chip">{lang === "zh" ? "ภาษาจีนกลาง" : "ภาษาอังกฤษ"}</span>
       </div>
 
-      {/* Graded Reader Library */}
+      {/* Graded Reader Library + AI Story */}
       <section className="card space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h2 className="text-xs font-extrabold uppercase tracking-wider text-muted">
             คลังบทอ่านสั้นพร้อมเรียน ({READER_LIBRARY[lang].length} เรื่อง · กดเลือกแล้ววิเคราะห์ทันที)
           </h2>
+          <button
+            type="button"
+            onClick={generateMyStory}
+            disabled={storyLoading}
+            className="btn-primary px-3 py-1.5 text-xs"
+          >
+            <Sparkles className="h-3.5 w-3.5" />
+            <span>{storyLoading ? "AI กำลังแต่งนิทาน…" : "AI แต่งนิทานจากคำใน Flashcards ของฉัน"}</span>
+          </button>
         </div>
+        {storyMeta && (
+          <div className="rounded-xl border border-accent/35 bg-accent-soft/50 p-3 text-xs space-y-1">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <span className="font-extrabold text-accent">นิทานเฉพาะคุณ: {storyMeta.title}</span>
+              <span className="chip">{storyMeta.provider === "fallback" ? "Offline" : storyMeta.provider}</span>
+            </div>
+            <p className="text-muted">คำที่ใช้: {storyMeta.words.join(", ")}</p>
+            {storyMeta.th && (
+              <details className="pt-1">
+                <summary className="cursor-pointer font-bold text-ink">ดูคำแปลภาษาไทยของนิทาน</summary>
+                <p className="mt-1 text-muted">{storyMeta.th}</p>
+              </details>
+            )}
+          </div>
+        )}
         <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
           {READER_LIBRARY[lang].map((art) => {
             const active = input.trim() === art.text.trim();

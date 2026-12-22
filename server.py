@@ -1563,6 +1563,37 @@ class LinguaHandler(SimpleHTTPRequestHandler):
             self._send_json(result)
             return
 
+        if path == "/api/ai-story":
+            if not check_rate_limit(f"ai:{self._client_ip()}", max_hits=30, window_sec=3600.0):
+                self._send_json({"ok": False, "error": "ใช้งานครบโควต้าชั่วโมงนี้แล้ว (30 ครั้ง/ชม.)"}, 429)
+                return
+            lang = str(body.get("lang", "en")).strip().lower()
+            if lang not in ("en", "zh"):
+                lang = "en"
+            level = str(body.get("level", "A2")).strip()[:20] or ("HSK 2" if lang == "zh" else "A2")
+            raw_words = body.get("words")
+            words = raw_words if isinstance(raw_words, list) else []
+            result = ai_tutor.generate_story(lang=lang, level=level, words=words)
+            self._send_json(result)
+            return
+
+        if path == "/api/ai-explain":
+            if not check_rate_limit(f"ai:{self._client_ip()}", max_hits=30, window_sec=3600.0):
+                self._send_json({"ok": False, "error": "ใช้งานครบโควต้าชั่วโมงนี้แล้ว (30 ครั้ง/ชม.)"}, 429)
+                return
+            lang = str(body.get("lang", "en")).strip().lower()
+            if lang not in ("en", "zh"):
+                lang = "en"
+            result = ai_tutor.explain_exam_answer(
+                lang=lang,
+                question=str(body.get("question", ""))[:400],
+                chosen=str(body.get("chosen", ""))[:160],
+                correct=str(body.get("correct", ""))[:160],
+                base_explain=str(body.get("baseExplain", ""))[:300],
+            )
+            self._send_json(result)
+            return
+
         self._send_json({"ok": False, "error": "Not Found"}, 404)
 
     def do_DELETE(self) -> None:

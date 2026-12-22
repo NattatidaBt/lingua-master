@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { CheckCircle2, Clock, RefreshCw, RotateCcw } from "lucide-react";
+import { CheckCircle2, Clock, RefreshCw, RotateCcw, Sparkles } from "lucide-react";
 import { useLang } from "@/components/LanguageProvider";
 import { getLegacyPack, type ExamQuestion } from "@/lib/legacy-course";
 import { recordActivity } from "@/lib/activity";
@@ -23,6 +23,9 @@ export default function ExamPage() {
   const [loadingLive, setLoadingLive] = useState(false);
   const [errorMsg, setErrorMsg] = useState("");
   const [secondsLeft, setSecondsLeft] = useState(300);
+  const [aiExplains, setAiExplains] = useState<
+    Record<number, { loading?: boolean; whyCorrect?: string; whyWrong?: string; memoryTip?: string; error?: string }>
+  >({});
 
   useEffect(() => {
     setMode("standard");
@@ -31,6 +34,7 @@ export default function ExamPage() {
     setSubmitted(false);
     setErrorMsg("");
     setSecondsLeft(300);
+    setAiExplains({});
   }, [lang]);
 
   useEffect(() => {
@@ -77,6 +81,44 @@ export default function ExamPage() {
     setSubmitted(false);
     setErrorMsg("");
     setSecondsLeft(300);
+  }
+
+  async function askAiWhy(qi: number, q: ExamQuestion) {
+    if (aiExplains[qi]?.loading) return;
+    setAiExplains((prev) => ({ ...prev, [qi]: { loading: true } }));
+    try {
+      const chosenIdx = answers[qi];
+      const chosenText = chosenIdx !== undefined ? q.options[chosenIdx] : "(ไม่ได้เลือก)";
+      const correctText = q.options[q.answer] || "";
+      const res = await fetch("/api/ai-explain", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          lang,
+          question: q.q,
+          chosen: chosenText,
+          correct: correctText,
+          baseExplain: q.explain,
+        }),
+      });
+      const data = (await res.json()) as {
+        ok?: boolean;
+        whyCorrect?: string;
+        whyWrong?: string;
+        memoryTip?: string;
+        error?: string;
+      };
+      if (!res.ok || !data.ok) {
+        setAiExplains((prev) => ({ ...prev, [qi]: { error: data.error || "ยังอธิบายไม่ได้ชั่วคราว" } }));
+        return;
+      }
+      setAiExplains((prev) => ({
+        ...prev,
+        [qi]: { whyCorrect: data.whyCorrect, whyWrong: data.whyWrong, memoryTip: data.memoryTip },
+      }));
+    } catch {
+      setAiExplains((prev) => ({ ...prev, [qi]: { error: "เชื่อมต่อ AI ไม่สำเร็จ" } }));
+    }
   }
 
   function handleSubmit() {
@@ -189,7 +231,34 @@ export default function ExamPage() {
                 );
               })}
             </div>
-            {submitted && <p className="text-xs text-muted">เฉลย: {q.explain}</p>}
+            {submitted && (
+              <div className="space-y-2 border-t border-line pt-2.5">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <p className="text-xs text-muted">เฉลย: {q.explain}</p>
+                  <button
+                    type="button"
+                    onClick={() => askAiWhy(qi, q)}
+                    disabled={aiExplains[qi]?.loading}
+                    className="btn-outline px-2.5 py-1 text-[11px]"
+                  >
+                    <Sparkles className="h-3 w-3 text-accent" />
+                    <span>{aiExplains[qi]?.loading ? "AI กำลังอธิบาย…" : "ถาม AI: ทำไมตอบข้อนี้?"}</span>
+                  </button>
+                </div>
+                {aiExplains[qi]?.error && (
+                  <p className="text-xs font-semibold text-red-700 dark:text-red-300">{aiExplains[qi].error}</p>
+                )}
+                {aiExplains[qi]?.whyCorrect && (
+                  <div className="space-y-1 rounded-xl border border-accent/30 bg-accent-soft/50 p-3 text-xs">
+                    <p className="font-bold text-ink">{aiExplains[qi].whyCorrect}</p>
+                    {aiExplains[qi].whyWrong && <p className="text-muted">{aiExplains[qi].whyWrong}</p>}
+                    {aiExplains[qi].memoryTip && (
+                      <p className="font-semibold text-accent">ทริกจำง่าย: {aiExplains[qi].memoryTip}</p>
+                    )}
+                  </div>
+                )}
+              </div>
+            )}
           </article>
         ))}
       </div>
