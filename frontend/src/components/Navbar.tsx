@@ -24,6 +24,7 @@ import {
 import type { LucideIcon } from "lucide-react";
 import { CommandPalette } from "./CommandPalette";
 import { AuthModal } from "./AuthModal";
+import { useLang } from "./LanguageProvider";
 import { getAuthUser } from "@/lib/sync";
 
 interface NavItem {
@@ -69,6 +70,7 @@ const NAV_GROUPS: NavGroup[] = [
 
 export function Navbar() {
   const pathname = usePathname();
+  const { lang, setLang } = useLang();
   const [dark, setDark] = useState(false);
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [paletteOpen, setPaletteOpen] = useState(false);
@@ -118,12 +120,14 @@ export function Navbar() {
       {/* Brand */}
       <div className="flex h-16 items-center justify-between border-b border-line px-4">
         <Link href="/" className="flex items-center gap-2.5">
-          <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-accent-btn text-white">
+          <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-accent-btn text-white transition-colors">
             <BookOpen className="h-4 w-4" strokeWidth={2.2} />
           </span>
           <div>
             <div className="text-sm font-extrabold leading-tight tracking-tight text-ink">LinguaMaster</div>
-            <div className="text-[11px] font-medium text-muted">EN &amp; 中文</div>
+            <div className="text-[11px] font-medium text-muted">
+              {lang === "zh" ? "Chinese · HSK Track" : "English · CEFR Track"}
+            </div>
           </div>
         </Link>
         <button
@@ -136,8 +140,42 @@ export function Navbar() {
         </button>
       </div>
 
-      {/* Quick Search */}
+      {/* EN / ZH Language Switcher */}
       <div className="px-3 pt-3">
+        <div
+          className="grid grid-cols-2 gap-1 rounded-xl border border-line bg-surface-2/80 p-1"
+          role="group"
+          aria-label="เลือกภาษาที่เรียน"
+        >
+          <button
+            type="button"
+            onClick={() => setLang("en")}
+            aria-pressed={lang === "en"}
+            className={`rounded-lg px-2 py-1.5 text-xs font-bold transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent ${
+              lang === "en"
+                ? "bg-surface text-accent shadow-sm"
+                : "text-muted hover:text-ink"
+            }`}
+          >
+            EN อังกฤษ
+          </button>
+          <button
+            type="button"
+            onClick={() => setLang("zh")}
+            aria-pressed={lang === "zh"}
+            className={`rounded-lg px-2 py-1.5 text-xs font-bold transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent ${
+              lang === "zh"
+                ? "bg-surface text-accent shadow-sm"
+                : "text-muted hover:text-ink"
+            }`}
+          >
+            中 จีน
+          </button>
+        </div>
+      </div>
+
+      {/* Quick Search */}
+      <div className="px-3 pt-2.5">
         <button
           type="button"
           onClick={() => {
@@ -158,10 +196,10 @@ export function Navbar() {
       </div>
 
       {/* Navigation Groups */}
-      <nav className="flex-1 space-y-5 overflow-y-auto px-3 py-4" aria-label="เมนูหลัก">
+      <nav className="flex-1 space-y-4 overflow-y-auto px-3 py-4" aria-label="เมนูหลัก">
         {NAV_GROUPS.map((group) => (
           <div key={group.title}>
-            <div className="mb-1.5 px-2.5 text-[11px] font-bold tracking-wide text-muted">{group.title}</div>
+            <div className="mb-1 px-2.5 text-[11px] font-bold tracking-wide text-muted">{group.title}</div>
             <ul className="space-y-0.5">
               {group.items.map((item) => {
                 const Icon = item.icon;
@@ -173,8 +211,8 @@ export function Navbar() {
                       aria-current={active ? "page" : undefined}
                       className={`flex items-center gap-2.5 rounded-xl px-2.5 py-2 text-[13px] font-semibold transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${
                         active
-                          ? "bg-accent-btn text-white shadow-sm"
-                          : "text-muted hover:bg-accent-soft hover:text-ink"
+                          ? "bg-accent-soft text-accent"
+                          : "text-muted hover:bg-surface-2 hover:text-ink"
                       }`}
                     >
                       <Icon className="h-4 w-4 shrink-0" strokeWidth={active ? 2.2 : 1.9} />
@@ -200,7 +238,7 @@ export function Navbar() {
         >
           <span className="flex items-center gap-2">
             <User className="h-3.5 w-3.5 text-muted" />
-            <span>{signedIn ? "ซิงก์ SQLite แล้ว" : "เข้าสู่ระบบ / ซิงก์"}</span>
+            <span>{signedIn ? "ซิงก์ SQLite แล้ว" : "เข้าสู่ระบบ / ซิงก์ DB"}</span>
           </span>
           <span
             className={`h-2 w-2 rounded-full ${signedIn ? "bg-green-600" : "bg-stone-400"}`}
@@ -243,13 +281,21 @@ export function Navbar() {
               <Menu className="h-4 w-4" />
             </button>
             <Link href="/" className="flex items-center gap-2">
-              <span className="grid h-8 w-8 place-items-center rounded-lg bg-accent-btn text-white">
+              <span className="grid h-8 w-8 place-items-center rounded-lg bg-accent-btn text-white transition-colors">
                 <BookOpen className="h-4 w-4" strokeWidth={2.2} />
               </span>
               <span className="text-sm font-extrabold tracking-tight text-ink">LinguaMaster</span>
             </Link>
           </div>
           <div className="flex items-center gap-1.5">
+            <button
+              type="button"
+              onClick={() => setLang(lang === "en" ? "zh" : "en")}
+              className="btn-outline h-9 px-2.5 text-xs font-bold text-accent"
+              aria-label="สลับภาษาที่เรียน"
+            >
+              {lang === "en" ? "EN" : "中"}
+            </button>
             <button
               type="button"
               onClick={() => setPaletteOpen(true)}

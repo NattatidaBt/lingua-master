@@ -51,6 +51,25 @@
   --btn-primary-text: #ffffff;
 }
 
+/* Chinese (HSK) track uses warm crimson accent matching original LinguaMaster */
+html[data-lang="zh"] {
+  --primary: #b91c1c;
+  --primary-rgb: 185 28 28;
+  --primary-soft: #fef2f2;
+  --primary-soft-rgb: 254 242 242;
+  --btn-primary-bg: #b91c1c;
+  --btn-primary-bg-rgb: 185 28 28;
+}
+
+html.dark[data-lang="zh"] {
+  --primary: #f87171;
+  --primary-rgb: 248 113 113;
+  --primary-soft: #3a2323;
+  --primary-soft-rgb: 58 35 35;
+  --btn-primary-bg: #b91c1c;
+  --btn-primary-bg-rgb: 185 28 28;
+}
+
 body {
   background-color: var(--bg);
   color: var(--text);

@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import "./globals.css";
 import { Navbar } from "@/components/Navbar";
 import { PwaProvider } from "@/components/PwaProvider";
+import { LanguageProvider } from "@/components/LanguageProvider";
 
 const GOOGLE_FONTS_HREF =
   "https://fonts.googleapis.com/css2?family=Fraunces:wght@600;700&family=Noto+Sans+SC:wght@400;500;700&family=Noto+Sans+Thai:wght@400;500;600;700&family=Noto+Serif+SC:wght@500;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap";
@@ -36,22 +37,24 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         >
           ข้ามไปยังเนื้อหาหลัก
         </a>
-        <Navbar />
-        <PwaProvider />
-        <div className="lg:pl-60">
-          <main id="main-content" className="mx-auto max-w-5xl px-4 py-8 sm:px-6 lg:px-8">
-            {children}
-          </main>
-          <footer className="mt-16 border-t border-line py-8 text-center text-xs text-muted">
-            <div className="mx-auto max-w-5xl space-y-1 px-4 sm:px-6 lg:px-8">
-              <p className="font-semibold text-ink">LinguaMaster — Open-License Full-Stack Language Learning</p>
-              <p>
-                Data credits: CC-CEDICT &amp; CC-CPLUSDICT Thai (CC BY-SA 4.0) · Webster 1913 &amp; CMUdict (Public Domain) ·
-                Thai Wiktionary via Kaikki (CC BY-SA 4.0) · Tatoeba (CC BY 2.0 FR) · Make Me a Hanzi (Open License)
-              </p>
-            </div>
-          </footer>
-        </div>
+        <LanguageProvider>
+          <Navbar />
+          <PwaProvider />
+          <div className="lg:pl-60">
+            <main id="main-content" className="mx-auto max-w-5xl px-4 py-6 sm:px-6 lg:px-8">
+              {children}
+            </main>
+            <footer className="mt-16 border-t border-line py-8 text-center text-xs text-muted">
+              <div className="mx-auto max-w-5xl space-y-1 px-4 sm:px-6 lg:px-8">
+                <p className="font-semibold text-ink">LinguaMaster — Open-License Full-Stack Language Learning</p>
+                <p>
+                  Data credits: CC-CEDICT &amp; CC-CPLUSDICT Thai (CC BY-SA 4.0) · Webster 1913 &amp; CMUdict (Public Domain) ·
+                  Thai Wiktionary via Kaikki (CC BY-SA 4.0) · Tatoeba (CC BY 2.0 FR) · Make Me a Hanzi (Open License)
+                </p>
+              </div>
+            </footer>
+          </div>
+        </LanguageProvider>
       </body>
     </html>
   );
