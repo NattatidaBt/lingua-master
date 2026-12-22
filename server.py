@@ -37,7 +37,7 @@ ROOT = Path(__file__).resolve().parent
 DATA_DIR = ROOT / "data"
 TTS_CACHE_DIR = DATA_DIR / "tts_cache"
 DB_PATH = DATA_DIR / "linguamaster.db"
-HOST = "127.0.0.1"
+HOST = os.environ.get("HOST", "127.0.0.1")
 PORT = int(os.environ.get("PORT", "8765"))
 
 VOICE_MAP = {

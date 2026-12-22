@@ -1,12 +1,24 @@
 FROM python:3.11-slim
 
+ENV PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1 \
+    HOST=0.0.0.0 \
+    PORT=8765
+
 WORKDIR /app
+
 COPY requirements.txt .
-RUN pip install --no-cache-dir -r requirements.txt
+RUN pip install --no-cache-dir edge-tts
 
 COPY server.py api_fastapi.py ./
 COPY tools ./tools
-COPY data ./data
+
+# Create writable data directory and pre-seed open-license SQLite datasets at build time
+# (data/*.db is git-ignored; Render/Fly.io containers start with a populated DB immediately).
+RUN mkdir -p /app/data \
+    && python tools/import_to_sqlite.py --cedict --cedict-th --english --limit 25000 \
+    && python tools/import_en_th_and_hanzi.py --hanzi
 
 EXPOSE 8765
-CMD ["uvicorn", "api_fastapi:app", "--host", "0.0.0.0", "--port", "8765"]
+
+CMD ["python", "server.py"]

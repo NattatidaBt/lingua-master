@@ -271,6 +271,7 @@ def import_cedict_thai() -> None:
         updates.append((th, "zh", simp, py_plain))
 
     print(f"Parsed {len(updates):,} Thai entries. Updating SQLite dictionary ...")
+    DB_PATH.parent.mkdir(parents=True, exist_ok=True)
     with sqlite3.connect(DB_PATH) as conn:
         ensure_schema(conn)
         conn.executemany(
@@ -318,11 +319,11 @@ def main():
     args = parser.parse_args()
     if args.cedict:
         import_cedict(limit=args.limit)
-    elif args.cedict_th:
+    if args.cedict_th:
         import_cedict_thai()
-    elif args.english:
+    if args.english:
         import_english(limit=args.limit)
-    else:
+    if not (args.cedict or args.cedict_th or args.english):
         parser.print_help()
 
 

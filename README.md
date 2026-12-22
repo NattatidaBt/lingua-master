@@ -1,5 +1,12 @@
 # LinguaMaster — Full-Stack English & Mandarin Learning Platform
 
+[![CI](https://github.com/NattatidaBt/lingua-master/actions/workflows/ci.yml/badge.svg)](https://github.com/NattatidaBt/lingua-master/actions/workflows/ci.yml)
+![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)
+![Next.js 15](https://img.shields.io/badge/Next.js-15-black?logo=next.js)
+![TypeScript](https://img.shields.io/badge/TypeScript-5-3178C6?logo=typescript&logoColor=white)
+![Python](https://img.shields.io/badge/Python-3.11+-3776AB?logo=python&logoColor=white)
+![SQLite3](https://img.shields.io/badge/Database-SQLite3-003B57?logo=sqlite&logoColor=white)
+
 A **100% free, open-data** full-stack language-learning platform built for Thai learners studying **English** (CEFR / TOEIC / IELTS) and **Mandarin Chinese** (HSK).
 
 Combines a **Next.js 15 (App Router) + TypeScript + Tailwind CSS** portfolio frontend (`frontend/`) with a zero-framework **Python + SQLite3 + `edge-tts`** REST API backend (`server.py`), enriched by a custom open-data ETL pipeline (`tools/`).
@@ -37,7 +44,7 @@ lingua-master/
 │   └── tests-e2e/              # Playwright E2E smoke suite
 ├── server.py                   # Python stdlib REST API + Linguistics Engine + edge-tts
 ├── api_fastapi.py              # Optional FastAPI wrapper with OpenAPI Swagger (/docs)
-├── docker-compose.yml          # One-command run (:3001 frontend + :8765 FastAPI backend)
+├── docker-compose.yml          # One-command run (:3001 frontend + :8765 Python API)
 ├── tools/                      # Open Data ETL importers (CC-CEDICT, Kaikki, Make Me a Hanzi)
 ├── docs/screenshots/           # Real UI screenshots for GitHub README
 ├── DEPLOYMENT.md               # Free-tier deploy guide (Vercel + Render/Fly.io + Neon)
