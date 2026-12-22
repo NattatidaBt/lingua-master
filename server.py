@@ -33,6 +33,8 @@ try:
 except Exception:
     edge_tts = None
 
+import ai_tutor
+
 ROOT = Path(__file__).resolve().parent
 DATA_DIR = ROOT / "data"
 TTS_CACHE_DIR = DATA_DIR / "tts_cache"
@@ -623,6 +625,10 @@ class LinguaHandler(SimpleHTTPRequestHandler):
                 self.wfile.write(audio_bytes)
             except (ConnectionAbortedError, BrokenPipeError, ConnectionResetError):
                 pass
+            return
+
+        if path == "/api/ai-tutor/status":
+            self._send_json({"ok": True, **ai_tutor.get_provider_status()})
             return
 
         if path == "/api/health":
@@ -1572,6 +1578,34 @@ class LinguaHandler(SimpleHTTPRequestHandler):
                     )
                 conn.commit()
             self._send_json({"ok": True, "updatedAt": now})
+            return
+
+        if path == "/api/ai-tutor":
+            if not check_rate_limit(f"ai:{self._client_ip()}", max_hits=30, window_sec=3600.0):
+                self._send_json(
+                    {"ok": False, "error": "ส่งข้อความครบโควต้าชั่วโมงนี้แล้ว (30 ครั้ง/ชม.) กรุณารอสักครู่"},
+                    429,
+                )
+                return
+            lang = str(body.get("lang", "en")).strip().lower()
+            if lang not in ("en", "zh"):
+                lang = "en"
+            level = str(body.get("level", "A2")).strip()[:20] or ("HSK 2" if lang == "zh" else "A2")
+            scenario = str(body.get("scenario", "free")).strip()[:30] or "free"
+            message = str(body.get("message", "")).strip()[:500]
+            if not message:
+                self._send_json({"ok": False, "error": "กรุณาพูดหรือพิมพ์ข้อความก่อนส่ง"}, 400)
+                return
+            raw_history = body.get("history")
+            history = raw_history if isinstance(raw_history, list) else []
+            result = ai_tutor.generate_tutor_reply(
+                lang=lang,
+                level=level,
+                scenario=scenario,
+                message=message,
+                history=history,
+            )
+            self._send_json(result)
             return
 
         if path == "/api/drafts":

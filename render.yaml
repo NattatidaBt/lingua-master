@@ -11,6 +11,7 @@ services:
       paths:
         - server.py
         - api_fastapi.py
+        - ai_tutor.py
         - Dockerfile.backend
         - requirements.txt
         - tools/**

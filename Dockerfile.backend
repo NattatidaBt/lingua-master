@@ -9,7 +9,7 @@ WORKDIR /app
 
 RUN pip install --no-cache-dir edge-tts
 
-COPY server.py api_fastapi.py ./
+COPY server.py api_fastapi.py ai_tutor.py ./
 COPY tools ./tools
 COPY data/seed ./data/seed
 
