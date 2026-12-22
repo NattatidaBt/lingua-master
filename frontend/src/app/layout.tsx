@@ -38,18 +38,20 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         </a>
         <Navbar />
         <PwaProvider />
-        <main id="main-content" className="mx-auto max-w-6xl px-4 py-8 sm:px-6">
-          {children}
-        </main>
-        <footer className="mt-16 border-t border-line py-8 text-center text-xs text-muted">
-          <div className="mx-auto max-w-6xl space-y-1 px-4">
-            <p className="font-semibold text-ink">LinguaMaster — Open-License Full-Stack Language Learning</p>
-            <p>
-              Data credits: CC-CEDICT &amp; CC-CPLUSDICT Thai (CC BY-SA 4.0) · Webster 1913 &amp; CMUdict (Public Domain) ·
-              Thai Wiktionary via Kaikki (CC BY-SA 4.0) · Tatoeba (CC BY 2.0 FR) · Make Me a Hanzi (Open License)
-            </p>
-          </div>
-        </footer>
+        <div className="lg:pl-60">
+          <main id="main-content" className="mx-auto max-w-5xl px-4 py-8 sm:px-6 lg:px-8">
+            {children}
+          </main>
+          <footer className="mt-16 border-t border-line py-8 text-center text-xs text-muted">
+            <div className="mx-auto max-w-5xl space-y-1 px-4 sm:px-6 lg:px-8">
+              <p className="font-semibold text-ink">LinguaMaster — Open-License Full-Stack Language Learning</p>
+              <p>
+                Data credits: CC-CEDICT &amp; CC-CPLUSDICT Thai (CC BY-SA 4.0) · Webster 1913 &amp; CMUdict (Public Domain) ·
+                Thai Wiktionary via Kaikki (CC BY-SA 4.0) · Tatoeba (CC BY 2.0 FR) · Make Me a Hanzi (Open License)
+              </p>
+            </div>
+          </footer>
+        </div>
       </body>
     </html>
   );

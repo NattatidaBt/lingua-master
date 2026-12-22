@@ -6,15 +6,15 @@ const config: Config = {
   theme: {
     extend: {
       colors: {
-        paper: "var(--bg)",
-        surface: "var(--surface)",
-        "surface-2": "var(--surface-2)",
-        ink: "var(--text)",
-        muted: "var(--text-muted)",
-        line: "var(--border)",
-        accent: "var(--primary)",
-        "accent-soft": "var(--primary-soft)",
-        "accent-btn": "var(--btn-primary-bg)",
+        paper: "rgb(var(--bg-rgb) / <alpha-value>)",
+        surface: "rgb(var(--surface-rgb) / <alpha-value>)",
+        "surface-2": "rgb(var(--surface-2-rgb) / <alpha-value>)",
+        ink: "rgb(var(--text-rgb) / <alpha-value>)",
+        muted: "rgb(var(--text-muted-rgb) / <alpha-value>)",
+        line: "rgb(var(--border-rgb) / <alpha-value>)",
+        accent: "rgb(var(--primary-rgb) / <alpha-value>)",
+        "accent-soft": "rgb(var(--primary-soft-rgb) / <alpha-value>)",
+        "accent-btn": "rgb(var(--btn-primary-bg-rgb) / <alpha-value>)",
       },
       fontFamily: {
         sans: ["var(--font-thai)", "var(--font-jakarta)", "system-ui", "sans-serif"],

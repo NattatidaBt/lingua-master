@@ -9,27 +9,45 @@
   --font-zh-sans: "Noto Sans SC";
   --font-zh-serif: "Noto Serif SC";
   --bg: #faf8f5;
+  --bg-rgb: 250 248 245;
   --surface: #ffffff;
+  --surface-rgb: 255 255 255;
   --surface-2: #f2eee8;
+  --surface-2-rgb: 242 238 232;
   --text: #1c1917;
+  --text-rgb: 28 25 23;
   --text-muted: #5c564f;
+  --text-muted-rgb: 92 86 79;
   --border: #e5ddd2;
+  --border-rgb: 229 221 210;
   --primary: #15803d;
+  --primary-rgb: 21 128 61;
   --primary-soft: #eef7f1;
+  --primary-soft-rgb: 238 247 241;
   --btn-primary-bg: #15803d;
+  --btn-primary-bg-rgb: 21 128 61;
   --btn-primary-text: #ffffff;
 }
 
 .dark {
   --bg: #121110;
+  --bg-rgb: 18 17 16;
   --surface: #1b1918;
+  --surface-rgb: 27 25 24;
   --surface-2: #262321;
+  --surface-2-rgb: 38 35 33;
   --text: #f5f2ed;
+  --text-rgb: 245 242 237;
   --text-muted: #a69e96;
+  --text-muted-rgb: 166 158 150;
   --border: #2e2a27;
+  --border-rgb: 46 42 39;
   --primary: #4ade80;
-  --primary-soft: rgba(74, 222, 128, 0.14);
+  --primary-rgb: 74 222 128;
+  --primary-soft: #223527;
+  --primary-soft-rgb: 34 53 39;
   --btn-primary-bg: #15803d;
+  --btn-primary-bg-rgb: 21 128 61;
   --btn-primary-text: #ffffff;
 }
 

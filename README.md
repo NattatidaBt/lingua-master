@@ -1,5 +1,7 @@
 # LinguaMaster — Full-Stack English & Mandarin Learning Platform
 
+[![Live Demo](https://img.shields.io/badge/Live%20Demo-Vercel-000000?logo=vercel&logoColor=white)](https://lingua-master-five.vercel.app/)
+[![API Status](https://img.shields.io/badge/API-Render-46E3B7?logo=render&logoColor=black)](https://linguamaster-api.onrender.com/api/health)
 [![CI](https://github.com/NattatidaBt/lingua-master/actions/workflows/ci.yml/badge.svg)](https://github.com/NattatidaBt/lingua-master/actions/workflows/ci.yml)
 ![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)
 ![Next.js 15](https://img.shields.io/badge/Next.js-15-black?logo=next.js)

@@ -7,6 +7,14 @@ services:
     region: singapore
     healthCheckPath: /api/health
     autoDeploy: true
+    buildFilter:
+      paths:
+        - server.py
+        - api_fastapi.py
+        - Dockerfile.backend
+        - requirements.txt
+        - tools/**
+        - render.yaml
     envVars:
       - key: HOST
         value: 0.0.0.0
